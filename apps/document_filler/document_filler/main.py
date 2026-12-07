@@ -21,3 +21,7 @@ def main() -> int:
 def run() -> None:
     """Console script registered in pyproject.toml."""
     raise SystemExit(main())
+
+
+if __name__ == "__main__":
+    run()

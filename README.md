@@ -98,6 +98,10 @@ Template parsing and export are **intentionally not implemented** in this bootst
 | `make lint`    | Ruff on `apps/document_filler`             |
 | `make smoke`   | Import check without opening a window      |
 
+### Office PC (USB, no admin, pip blocked)
+
+If you run from a **corporate Windows** machine without admin rights and **cannot reach PyPI**, prepare the repo and an in-project `.venv` at home, copy the whole folder to a USB stick, then fix editable-install paths on the office PC and launch without pip. Step-by-step instructions (including PowerShell quoting and `scripts/run-document-filler.ps1`): **[docs/dev/offline-usb-windows.md](docs/dev/offline-usb-windows.md)**.
+
 ## Agent / Cursor engineering skills
 
 Repo config for [Matt Pocock's agent skills](https://github.com/mattpocock/skills) lives under `docs/agents/` and `AGENTS.md`. One-time bootstrap:
