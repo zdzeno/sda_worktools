@@ -11,7 +11,7 @@ def main() -> int:
 
     app = QApplication(sys.argv)
     app.setApplicationName("SDA Document Filler")
-    app.setApplicationDisplayName("SDA Document Filler (stub)")
+    app.setApplicationDisplayName("SDA Document Filler")
 
     window = DocumentFillerWindow()
     window.show()

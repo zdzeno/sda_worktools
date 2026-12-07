@@ -1,28 +1,57 @@
-"""Native desktop UI for the document filler (stub)."""
+"""Native desktop UI for the document filler."""
 
-from PySide6.QtCore import Qt
+from __future__ import annotations
+
+from pathlib import Path
+
 from PySide6.QtWidgets import (
     QComboBox,
+    QFileDialog,
     QFormLayout,
     QGroupBox,
     QHBoxLayout,
     QLabel,
+    QLineEdit,
     QMainWindow,
+    QMessageBox,
     QPushButton,
+    QScrollArea,
     QVBoxLayout,
     QWidget,
 )
 
-from document_filler.services import filler_stub
+from document_filler.models import FieldSchema, PvManifest, TemplateGroup, TemplateRef
+from document_filler.services.context import (
+    build_render_context,
+    collect_settings_updates,
+    initial_field_values,
+)
+from document_filler.services.filler import render_template
+from document_filler.services.manifest import load_pv_manifest
+from document_filler.services.paths import default_output_dir, pv_templates_root
+from document_filler.services.schema import load_schema_for_template
+from document_filler.services.settings import (
+    get_field_defaults,
+    get_last_output_dir,
+    set_last_output_dir,
+    update_field_defaults,
+)
 
 
 class DocumentFillerWindow(QMainWindow):
-    """Minimal placeholder window until template filling is implemented."""
+    """PV template picker, dynamic field form, and Word export."""
 
     def __init__(self) -> None:
         super().__init__()
-        self.setWindowTitle("SDA Document Filler (stub)")
-        self.setMinimumSize(480, 320)
+        self.setWindowTitle("SDA Document Filler")
+        self.setMinimumSize(560, 480)
+
+        self._manifest: PvManifest = load_pv_manifest()
+        self._pv_root = pv_templates_root()
+        self._groups: list[TemplateGroup] = list(self._manifest.groups_with_converted())
+        self._current_template: TemplateRef | None = None
+        self._current_schema: FieldSchema | None = None
+        self._field_inputs: dict[str, QLineEdit] = {}
 
         central = QWidget()
         self.setCentralWidget(central)
@@ -31,8 +60,8 @@ class DocumentFillerWindow(QMainWindow):
         layout.setSpacing(12)
 
         intro = QLabel(
-            "Select a template category and template, then export. "
-            "Filling logic is not wired yet."
+            "Select a PV group and template, complete the fields, then export Word. "
+            "Values marked for settings are remembered for the next document."
         )
         intro.setWordWrap(True)
         layout.addWidget(intro)
@@ -40,46 +69,211 @@ class DocumentFillerWindow(QMainWindow):
         form_box = QGroupBox("Template")
         form = QFormLayout(form_box)
 
-        self.category_combo = QComboBox()
-        self.category_combo.addItem("(placeholder) — no categories loaded")
-        self.category_combo.setEnabled(False)
-        form.addRow("Category", self.category_combo)
+        self.category_label = QLabel(f"{self._manifest.label} ({self._manifest.category})")
+        form.addRow("Category", self.category_label)
+
+        self.group_combo = QComboBox()
+        self.group_combo.currentIndexChanged.connect(self._on_group_changed)
+        form.addRow("Group", self.group_combo)
 
         self.template_combo = QComboBox()
-        self.template_combo.addItem("(placeholder) — pick a category first")
-        self.template_combo.setEnabled(False)
+        self.template_combo.currentIndexChanged.connect(self._on_template_changed)
         form.addRow("Template", self.template_combo)
 
         layout.addWidget(form_box)
+
+        fields_box = QGroupBox("Fields")
+        fields_outer = QVBoxLayout(fields_box)
+        self.fields_scroll = QScrollArea()
+        self.fields_scroll.setWidgetResizable(True)
+        self.fields_host = QWidget()
+        self.fields_form = QFormLayout(self.fields_host)
+        self.fields_form.setFieldGrowthPolicy(
+            QFormLayout.FieldGrowthPolicy.ExpandingFieldsGrow
+        )
+        self.fields_scroll.setWidget(self.fields_host)
+        fields_outer.addWidget(self.fields_scroll)
+        self.fields_placeholder = QLabel("Select a template to load fields.")
+        self.fields_placeholder.setStyleSheet("color: palette(mid);")
+        fields_outer.addWidget(self.fields_placeholder)
+        layout.addWidget(fields_box, stretch=1)
 
         export_box = QGroupBox("Export")
         export_layout = QHBoxLayout(export_box)
 
         self.export_docx = QPushButton("Export Word (.docx)")
-        self.export_docx.setEnabled(False)
-        self.export_docx.setToolTip("Coming soon")
+        self.export_docx.clicked.connect(self._export_docx)
         export_layout.addWidget(self.export_docx)
 
         self.export_pdf = QPushButton("Export PDF")
         self.export_pdf.setEnabled(False)
-        self.export_pdf.setToolTip("Coming soon")
+        self.export_pdf.setToolTip("Coming in a later release")
         export_layout.addWidget(self.export_pdf)
 
         self.print_btn = QPushButton("Print")
         self.print_btn.setEnabled(False)
-        self.print_btn.setToolTip("Coming soon")
+        self.print_btn.setToolTip("Coming in a later release")
         export_layout.addWidget(self.print_btn)
 
         layout.addWidget(export_box)
 
-        status = filler_stub.project_status()
-        footer = QLabel(str(status.get("message", "")))
-        footer.setWordWrap(True)
-        footer.setStyleSheet("color: palette(mid);")
-        layout.addWidget(footer)
-        layout.addStretch()
+        self.status_label = QLabel("")
+        self.status_label.setWordWrap(True)
+        self.status_label.setStyleSheet("color: palette(mid);")
+        layout.addWidget(self.status_label)
 
-        coming = QLabel("Export: coming soon")
-        coming.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        coming.setStyleSheet("font-style: italic;")
-        layout.addWidget(coming)
+        self._populate_groups()
+        self._update_export_state()
+
+    def _populate_groups(self) -> None:
+        self.group_combo.blockSignals(True)
+        self.group_combo.clear()
+        if not self._groups:
+            self.group_combo.addItem("(no converted templates)")
+            self.group_combo.setEnabled(False)
+        else:
+            for group in self._groups:
+                self.group_combo.addItem(group.label, group.id)
+            self.group_combo.setEnabled(True)
+        self.group_combo.blockSignals(False)
+        if self._groups:
+            self._on_group_changed(0)
+
+    def _group_at_index(self, index: int) -> TemplateGroup | None:
+        if index < 0 or index >= len(self._groups):
+            return None
+        return self._groups[index]
+
+    def _on_group_changed(self, index: int) -> None:
+        group = self._group_at_index(index)
+        self.template_combo.blockSignals(True)
+        self.template_combo.clear()
+        if group is None:
+            self.template_combo.setEnabled(False)
+        else:
+            converted = group.converted_templates()
+            for template in converted:
+                self.template_combo.addItem(template.label, template.id)
+            self.template_combo.setEnabled(bool(converted))
+        self.template_combo.blockSignals(False)
+        if self.template_combo.count() > 0:
+            self._on_template_changed(0)
+        else:
+            self._clear_fields()
+            self._current_template = None
+            self._current_schema = None
+            self._update_export_state()
+
+    def _on_template_changed(self, index: int) -> None:
+        group = self._group_at_index(self.group_combo.currentIndex())
+        if group is None or index < 0:
+            self._clear_fields()
+            return
+        converted = group.converted_templates()
+        if index >= len(converted):
+            self._clear_fields()
+            return
+        template = converted[index]
+        schema_path = template.directory(self._pv_root) / "fields.schema.yaml"
+        try:
+            schema = load_schema_for_template(template.directory(self._pv_root))
+        except (OSError, ValueError) as exc:
+            self._clear_fields()
+            self._show_status(f"Could not load schema for {template.id}: {exc}")
+            return
+
+        self._current_template = template
+        self._current_schema = schema
+        defaults = get_field_defaults()
+        values = initial_field_values(schema, defaults)
+        self._build_field_form(schema, values)
+        self._show_status(f"Loaded {len(schema.fields)} fields from {schema_path.name}.")
+        self._update_export_state()
+
+    def _clear_fields(self) -> None:
+        while self.fields_form.rowCount() > 0:
+            self.fields_form.removeRow(0)
+        self._field_inputs.clear()
+        self.fields_placeholder.setVisible(True)
+        self.fields_scroll.setVisible(False)
+
+    def _build_field_form(self, schema: FieldSchema, values: dict[str, str]) -> None:
+        self._clear_fields()
+        self.fields_placeholder.setVisible(False)
+        self.fields_scroll.setVisible(True)
+
+        for field in schema.fields:
+            edit = QLineEdit(values.get(field.key, ""))
+            if field.sample:
+                edit.setPlaceholderText(field.sample)
+            hint_parts: list[str] = []
+            if field.default_from_settings:
+                hint_parts.append("default from settings")
+            if field.required:
+                hint_parts.append("required")
+            if hint_parts:
+                edit.setToolTip(", ".join(hint_parts))
+            self._field_inputs[field.key] = edit
+            label = field.label
+            if field.required:
+                label = f"{label} *"
+            self.fields_form.addRow(label, edit)
+
+    def _collect_form_values(self) -> dict[str, str]:
+        return {key: edit.text() for key, edit in self._field_inputs.items()}
+
+    def _update_export_state(self) -> None:
+        enabled = self._current_template is not None and self._current_schema is not None
+        self.export_docx.setEnabled(enabled)
+
+    def _show_status(self, message: str) -> None:
+        self.status_label.setText(message)
+
+    def _pick_output_dir(self) -> Path | None:
+        start = get_last_output_dir() or default_output_dir()
+        chosen = QFileDialog.getExistingDirectory(
+            self,
+            "Choose output folder",
+            str(start),
+        )
+        if not chosen:
+            return None
+        directory = Path(chosen)
+        set_last_output_dir(directory)
+        return directory
+
+    def _export_docx(self) -> None:
+        if self._current_template is None or self._current_schema is None:
+            return
+
+        values = self._collect_form_values()
+        try:
+            context = build_render_context(self._current_schema, values)
+        except ValueError as exc:
+            QMessageBox.warning(self, "Missing fields", str(exc))
+            return
+
+        output_dir = self._pick_output_dir()
+        if output_dir is None:
+            self._show_status("Export cancelled.")
+            return
+
+        try:
+            output_path = render_template(
+                self._current_template,
+                self._current_template.directory(self._pv_root),
+                context,
+                output_dir,
+            )
+        except (OSError, FileNotFoundError) as exc:
+            QMessageBox.critical(self, "Export failed", str(exc))
+            return
+
+        updates = collect_settings_updates(self._current_schema, values)
+        update_field_defaults(updates)
+        self._show_status(f"Saved {output_path.name} to {output_dir}")
+        QMessageBox.information(
+            self,
+            "Export complete",
+            f"Document saved to:\n{output_path}",
+        )

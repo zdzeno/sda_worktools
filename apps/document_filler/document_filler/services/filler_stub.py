@@ -1,10 +1,9 @@
-"""Placeholder for docxtpl / python-docx integration."""
+"""Legacy stub — filling lives in ``document_filler.services.filler``."""
 
 
 def project_status() -> dict[str, object]:
     return {
-        "implemented": False,
-        "message": "Template parsing and export are not implemented yet.",
-        "planned_exports": ["docx", "pdf", "print"],
-        "dependencies_ready": ["docxtpl", "python-docx"],
+        "implemented": True,
+        "message": "PV template fill and Word export are available from the main window.",
+        "planned_exports": ["pdf", "print"],
     }
