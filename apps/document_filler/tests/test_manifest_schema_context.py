@@ -12,11 +12,11 @@ from document_filler.services.context import (
     collect_settings_updates,
     initial_field_values,
 )
+from document_filler.services.filler import render_template
 from document_filler.services.manifest import load_pv_manifest
+from document_filler.services.manifest import load_pv_manifest as reload_manifest
 from document_filler.services.paths import pv_templates_root
 from document_filler.services.schema import load_field_schema
-from document_filler.services.filler import render_template
-from document_filler.services.manifest import load_pv_manifest as reload_manifest
 from document_filler.services.settings import (
     get_field_defaults,
     update_field_defaults,

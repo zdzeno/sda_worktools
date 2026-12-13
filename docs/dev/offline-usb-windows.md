@@ -48,6 +48,8 @@ pip install -e "apps/document_filler"
 
 Versions match `[tool.poetry.dependencies]` in `pyproject.toml`. Dev-only tools (`ruff`, `pyyaml`) are optional on the USB copy if you only need the GUI.
 
+For **PDF export on Windows**, also install the optional `pdf` group at home (`poetry install --with pdf`, or `pip install docx2pdf` with Word installed). See [pdf-export.md](pdf-export.md).
+
 ### 1.3 Smoke test (no GUI window required)
 
 ```powershell

@@ -5,5 +5,5 @@ def project_status() -> dict[str, object]:
     return {
         "implemented": True,
         "message": "PV template fill and Word export are available from the main window.",
-        "planned_exports": ["pdf", "print"],
+        "planned_exports": [],
     }
