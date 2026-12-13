@@ -41,7 +41,7 @@ poetry run document-filler
 poetry run python -m document_filler.main
 ```
 
-You should see a window titled **SDA Document Filler (stub)** with placeholder category/template pickers and disabled export actions.
+You should see the **SDA Document Filler** window with PV templates, field forms, and export actions (Word, PDF, print).
 
 ## Project structure
 
@@ -52,7 +52,7 @@ sda_worktools/
 │       └── document_filler/      # Python package
 │           ├── main.py           # Desktop entry (Qt)
 │           ├── gui.py            # Main window (PySide6)
-│           └── services/         # docx/PDF logic (stubs for now)
+│           └── services/         # docx fill, PDF conversion, print, preview
 ├── Dockerfile                    # Optional: import smoke test in CI/containers
 ├── docker-compose.yml
 ├── Makefile
@@ -85,9 +85,9 @@ docker compose run --rm document-filler
 1. Define how templates expose fields (content controls, bookmarks, or a YAML schema per template).
 2. Implement filling with **docxtpl** / **python-docx** under `services/`.
 3. Load categories/templates from disk and enable the pickers in `gui.py`.
-4. Wire export buttons and choose a PDF path (e.g. LibreOffice headless).
+4. PDF export and print: see **[docs/dev/pdf-export.md](docs/dev/pdf-export.md)** (Windows: optional `poetry install --with pdf` + Word; Linux: LibreOffice).
 
-Template parsing and export are **intentionally not implemented** in this bootstrap PR.
+Additional templates and packaging for frozen office PCs remain on the roadmap.
 
 ## Development commands
 
