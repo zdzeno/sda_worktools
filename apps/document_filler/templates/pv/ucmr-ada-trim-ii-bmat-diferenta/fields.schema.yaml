@@ -1,0 +1,215 @@
+template_id: ucmr-ada-trim-ii-bmat-diferenta
+label: Raportări TRIM II — diferență BMAT
+category: PV
+fields:
+- key: numar_pv
+  label: Număr PV
+  type: string
+  sample: Nr. 28270 din  03.08.2026
+- key: bold_1_comisia_de_recepție_nr_25
+  label: 1. Comisia de recepție nr. 25
+  type: string
+  sample: 1. Comisia de recepție nr. 25
+  human_review: true
+  review_reason: heuristic_slug
+- key: perioada_servicii
+  label: Perioada servicii
+  type: string
+  sample: Deciziei PDG nr. J83 din 15.04.2026
+  default_from_settings: true
+- key: data_convocare
+  label: Data convocării
+  type: string
+  sample: 03.08.2026
+- key: bold_recepția_cantitativă_şi_calitativă_a_ser
+  label: recepția cantitativă şi calitativă a serviciilor furnizate de UCMR ADA
+  type: string
+  sample: recepția cantitativă şi calitativă a serviciilor furnizate de UCMR ADA
+  human_review: true
+  review_reason: heuristic_slug
+- key: perioada_servicii_2
+  label: 01.04-30.06.2026
+  type: string
+  sample: 01.04-30.06.2026
+- key: perioada_servicii_3
+  label: 01.04-30.06.2026
+  type: string
+  sample: 01.04-30.06.2026
+- key: procent_bmat
+  label: Procent BMAT
+  type: string
+  sample: 27,073510%
+- key: referinta_sda
+  label: SDA nr. 28249/24.07.2026,
+  type: string
+  sample: SDA nr. 28249/24.07.2026,
+- key: perioada_servicii_4
+  label: 869.821,27
+  type: string
+  sample: 869.821,27
+- key: numar_factura_furnizor
+  label: Număr factură furnizor
+  type: string
+  sample: nr. 2025UCM-10150
+- key: data_factura_furnizor
+  label: Data factură furnizor
+  type: string
+  sample: 24.07.2026
+- key: perioada_servicii_5
+  label: SDA 28257 din 27.07.2026
+  type: string
+  sample: SDA 28257 din 27.07.2026
+- key: bold_legii_nr_8_din_14_martie_1996_privind_dr
+  label: Legii nr. 8 din 14 martie 1996 privind dreptul de autor și drepturile conexe
+  type: string
+  sample: Legii nr. 8 din 14 martie 1996 privind dreptul de autor și drepturile conexe
+  human_review: true
+  review_reason: heuristic_slug
+- key: bold_hotărârii_arbitrale_a_oficiului_român_pe
+  label: Hotărârii Arbitrale a Oficiului Român pentru Drepturi de Autor din 12 aprilie
+    2007
+  type: string
+  sample: Hotărârii Arbitrale a Oficiului Român pentru Drepturi de Autor din 12 aprilie
+    2007
+  human_review: true
+  review_reason: heuristic_slug
+- key: bold_decizia_orda_nr_170_din_13_aprilie_2007
+  label: decizia ORDA nr. 170 din 13 aprilie 2007
+  type: string
+  sample: decizia ORDA nr. 170 din 13 aprilie 2007
+  human_review: true
+  review_reason: heuristic_slug
+- key: bold_nr_4547
+  label: nr. 4547
+  type: string
+  sample: nr. 4547
+  human_review: true
+  review_reason: heuristic_slug
+- key: data
+  label: 30.07.2026
+  type: string
+  sample: 30.07.2026
+  human_review: true
+  review_reason: ambiguous_date
+- key: bold_27668
+  label: 27668/
+  type: string
+  sample: 27668/
+  human_review: true
+  review_reason: heuristic_slug
+- key: data_2
+  label: 30.07.2026
+  type: string
+  sample: 30.07.2026
+  human_review: true
+  review_reason: ambiguous_date
+- key: perioada_servicii_6
+  label: 01.04-30.06.2026
+  type: string
+  sample: 01.04-30.06.2026
+- key: procent_bmat_2
+  label: 4,420267%
+  type: string
+  sample: 4,420267%
+- key: perioada_servicii_7
+  label: 01.04-30.06.2026
+  type: string
+  sample: 01.04-30.06.2026
+- key: perioada_servicii_8
+  label: 1.045.541,60 lei
+  type: string
+  sample: 1.045.541,60 lei
+- key: numar_factura_furnizor_2
+  label: nr. 2025UCM-10150
+  type: string
+  sample: nr. 2025UCM-10150
+- key: data_factura_furnizor_2
+  label: 24.07.2026
+  type: string
+  sample: 24.07.2026
+- key: perioada_servicii_9
+  label: 869.821,27
+  type: string
+  sample: 869.821,27
+- key: numar_factura_furnizor_3
+  label: 2025UCM-10257
+  type: string
+  sample: 2025UCM-10257
+- key: perioada_servicii_10
+  label: 28.07.202
+  type: string
+  sample: 28.07.202
+- key: fragment_bold
+  label: '6'
+  type: string
+  sample: '6'
+  human_review: true
+  review_reason: short_fragment
+- key: perioada_servicii_11
+  label: 175.720,33
+  type: string
+  sample: 175.720,33
+- key: perioada_servicii_12
+  label: 01.04-30.06.2026
+  type: string
+  sample: 01.04-30.06.2026
+- key: referinta_sda_2
+  label: 2025UCM-10257/28.07.2026
+  type: string
+  sample: 2025UCM-10257/28.07.2026
+- key: perioada_servicii_13
+  label: 01.04-30.06.2026
+  type: string
+  sample: 01.04-30.06.2026
+- key: bold_ucmr_ada_nr_4547
+  label: UCMR-ADA nr. 4547
+  type: string
+  sample: UCMR-ADA nr. 4547
+  human_review: true
+  review_reason: heuristic_slug
+- key: referinta_furnizor_bmat
+  label: 30.07.2026 înregistrată la SDA cu nr. 27668/30.07.2026
+  type: string
+  sample: 30.07.2026 înregistrată la SDA cu nr. 27668/30.07.2026
+- key: data_factura_furnizor_3
+  label: 29.07.2026.
+  type: string
+  sample: 29.07.2026.
+- key: perioada_servicii_14
+  label: 01.04-30.06.2026,
+  type: string
+  sample: 01.04-30.06.2026,
+- key: referinta_raportare
+  label: 28178/20.05.2026, 28214/22.06.2026
+  type: string
+  sample: 28178/20.05.2026, 28214/22.06.2026
+- key: referinta_raportare_2
+  label: 28241/20.07.2026,
+  type: string
+  sample: 28241/20.07.2026,
+- key: referinta_raportare_3
+  label: nr. DE. 44026/20.07.2026,
+  type: string
+  sample: nr. DE. 44026/20.07.2026,
+- key: referinta_raportare_4
+  label: nr. 28249/24.07.2026
+  type: string
+  sample: nr. 28249/24.07.2026
+- key: perioada_servicii_15
+  label: 01.04-30.06.2026
+  type: string
+  sample: 01.04-30.06.2026
+- key: perioada_servicii_16
+  label: 29.07.2026,
+  type: string
+  sample: 29.07.2026,
+- key: bold_ucmr_ada_nr_4547_2
+  label: UCMR-ADA nr. 4547
+  type: string
+  sample: UCMR-ADA nr. 4547
+  human_review: true
+  review_reason: heuristic_slug
+- key: referinta_furnizor_bmat_2
+  label: 30.07.2026 înregistrată la SDA sub nr. 27668/30.07.2026
+  type: string
+  sample: 30.07.2026 înregistrată la SDA sub nr. 27668/30.07.2026

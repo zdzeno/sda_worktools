@@ -1,0 +1,140 @@
+template_id: mediaforest-lunar
+label: PV MEDIAFOREST — lunar
+category: PV
+fields:
+- key: bold_de_recepţie_cantitativă_şi_calitativă_a
+  label: de recepţie cantitativă şi calitativă a serviciilor de
+  type: string
+  sample: de recepţie cantitativă şi calitativă a serviciilor de
+  human_review: true
+  review_reason: heuristic_slug
+- key: bold_monitorizare_şi_furnizare_rapoarte_privi
+  label: monitorizare şi furnizare rapoarte privind opere muzicale radiodifuzate pe
+    canale SRTV
+  type: string
+  sample: monitorizare şi furnizare rapoarte privind opere muzicale radiodifuzate
+    pe canale SRTV
+  human_review: true
+  review_reason: heuristic_slug
+- key: data_incheiere_pv
+  label: Data încheierii PV
+  type: string
+  sample: 26.11.2026
+  human_review: true
+  review_reason: incheiere_date
+- key: bold_octombrie_2026
+  label: Octombrie 2026
+  type: string
+  sample: Octombrie 2026
+  human_review: true
+  review_reason: heuristic_slug
+- key: bold_nr_25
+  label: nr. 25
+  type: string
+  sample: nr. 25
+  human_review: true
+  review_reason: heuristic_slug
+- key: bold_pdg_nr_276_din_11_11_2026
+  label: PDG nr. 276 din 11.11.2026
+  type: string
+  sample: PDG nr. 276 din 11.11.2026
+  human_review: true
+  review_reason: heuristic_slug
+- key: data_convocare
+  label: Data convocării
+  type: string
+  sample: 26.11.2026
+- key: bold_octombrie_2026_2
+  label: Octombrie 2026
+  type: string
+  sample: Octombrie 2026
+  human_review: true
+  review_reason: heuristic_slug
+- key: bold_contractului
+  label: CONTRACTULUI
+  type: string
+  sample: CONTRACTULUI
+  human_review: true
+  review_reason: heuristic_slug
+- key: referinta_raportare
+  label: 36902/19.05.2026
+  type: string
+  sample: 36902/19.05.2026
+- key: bold_4627_26
+  label: 4627,26
+  type: string
+  sample: 4627,26
+  human_review: true
+  review_reason: heuristic_slug
+- key: referinta_sda
+  label: MF04089/24.11.2026
+  type: string
+  sample: MF04089/24.11.2026
+- key: bold_octombrie_2026_3
+  label: Octombrie 2026
+  type: string
+  sample: Octombrie 2026
+  human_review: true
+  review_reason: heuristic_slug
+- key: bold_contractul
+  label: CONTRACTUL
+  type: string
+  sample: CONTRACTUL
+  human_review: true
+  review_reason: heuristic_slug
+- key: referinta_raportare_2
+  label: 36902/19.05.2026
+  type: string
+  sample: 36902/19.05.2026
+- key: bold_octombrie_2026_4
+  label: Octombrie 2026,
+  type: string
+  sample: Octombrie 2026,
+  human_review: true
+  review_reason: heuristic_slug
+- key: bold_verificări_cantitative
+  label: 'Verificări cantitative:'
+  type: string
+  sample: 'Verificări cantitative:'
+  human_review: true
+  review_reason: heuristic_slug
+- key: bold_octombrie_2026_5
+  label: Octombrie 2026
+  type: string
+  sample: Octombrie 2026
+  human_review: true
+  review_reason: heuristic_slug
+- key: bold_17_11_2026
+  label: 17.11.2026,
+  type: string
+  sample: 17.11.2026,
+  human_review: true
+  review_reason: heuristic_slug
+- key: bold_contractului_2
+  label: CONTRACTULUI
+  type: string
+  sample: CONTRACTULUI
+  human_review: true
+  review_reason: heuristic_slug
+- key: referinta_sda_2
+  label: 36902/19.05.2026
+  type: string
+  sample: 36902/19.05.2026
+- key: bold_octombrie_2026_6
+  label: Octombrie 2026
+  type: string
+  sample: Octombrie 2026
+  human_review: true
+  review_reason: heuristic_slug
+- key: fragment_bold
+  label: '17'
+  type: string
+  sample: '17'
+  human_review: true
+  review_reason: short_fragment
+- key: bold_11_2026
+  label: .11.2026.
+  type: string
+  sample: .11.2026.
+  human_review: true
+  review_reason: heuristic_slug

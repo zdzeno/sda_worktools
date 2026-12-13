@@ -1,0 +1,58 @@
+template_id: unart-receptie-trim-iii
+label: PV UNART recepție TRIM III
+category: PV
+fields:
+- key: data_convocare
+  label: Data convocării
+  type: string
+  sample: 29.10.2026
+- key: perioada_servicii
+  label: Perioada servicii
+  type: string
+  sample: 01.07-30.09.2026
+- key: bold_decizia_orda_nr_106_2013
+  label: Decizia ORDA nr. 106/2013
+  type: string
+  sample: Decizia ORDA nr. 106/2013
+  human_review: true
+  review_reason: heuristic_slug
+- key: bold_188_88
+  label: 188,88
+  type: string
+  sample: 188,88
+  human_review: true
+  review_reason: heuristic_slug
+- key: referinta_sda
+  label: UNART308/27.10.2026
+  type: string
+  sample: UNART308/27.10.2026
+- key: fragment_bold
+  label: A.
+  type: string
+  sample: A.
+  human_review: true
+  review_reason: short_fragment
+- key: perioada_servicii_2
+  label: 01.07-30.09.2026
+  type: string
+  sample: 01.07-30.09.2026
+- key: referinta_raportare
+  label: 28283/19.08.2026, 28330/18.09.2026,
+  type: string
+  sample: 28283/19.08.2026, 28330/18.09.2026,
+- key: referinta_raportare_2
+  label: 28361/22.10.2026
+  type: string
+  sample: 28361/22.10.2026
+- key: referinta_raportare_3
+  label: 46889/20.10.2026
+  type: string
+  sample: 46889/20.10.2026
+- key: referinta_raportare_4
+  label: 28367/23.10.2026
+  type: string
+  sample: 28367/23.10.2026
+- key: perioada_servicii_3
+  label: 01.07-30.09.2026
+  type: string
+  sample: 01.07-30.09.2026
