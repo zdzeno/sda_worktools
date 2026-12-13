@@ -1,0 +1,70 @@
+template_id: copyro-trim-iii
+label: PV trim III COPYRO
+category: PV
+fields:
+- key: bold_nr_25
+  label: nr. 25
+  type: string
+  sample: nr. 25
+  human_review: true
+  review_reason: heuristic_slug
+- key: perioada_servicii
+  label: Perioada servicii
+  type: string
+  sample: DGI nr. 216 din 09.09.2026
+- key: perioada_servicii_2
+  label: 03.11.2026 pentru a proceda la recepţia cantitativă şi calitativă a serviciilor
+    furnizate de
+  type: string
+  sample: 03.11.2026 pentru a proceda la recepţia cantitativă şi calitativă a serviciilor
+    furnizate de
+- key: bold_copyro
+  label: COPYRO
+  type: string
+  sample: COPYRO
+  human_review: true
+  review_reason: heuristic_slug
+- key: perioada_servicii_3
+  label: 01.07-30.09.2026
+  type: string
+  sample: 01.07-30.09.2026
+- key: valoare_servicii
+  label: Valoare servicii (TVA inclus)
+  type: string
+  sample: 16.008,74 lei
+- key: bold_asoca
+  label: ASOCA
+  type: string
+  sample: ASOCA
+  human_review: true
+  review_reason: heuristic_slug
+- key: bold_nr_1330_din_data_30_10_2026
+  label: nr. 1330 din data 30.10.2026
+  type: string
+  sample: nr. 1330 din data 30.10.2026
+  human_review: true
+  review_reason: heuristic_slug
+- key: perioada_servicii_4
+  label: 01.07-30.09.2026
+  type: string
+  sample: 01.07-30.09.2026
+- key: referinta_sda_adresa
+  label: 28374/26.10.2026
+  type: string
+  sample: 28374/26.10.2026
+- key: referinta_sda_adresa_2
+  label: DE. 46889/20.10.2026
+  type: string
+  sample: DE. 46889/20.10.2026
+- key: referinta_sda_adresa_3
+  label: 28375/27.10.2026
+  type: string
+  sample: 28375/27.10.2026
+- key: perioada_servicii_5
+  label: 01.07-30.09.2026
+  type: string
+  sample: 01.07-30.09.2026
+- key: referinta_sda_adresa_4
+  label: 28375/27.10.2026.
+  type: string
+  sample: 28375/27.10.2026.

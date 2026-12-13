@@ -1,0 +1,36 @@
+template_id: ucmr-ada-internet-tvrplus
+label: PROCES VERBAL UCMR-ADA internet — TVR Plus
+category: PV
+fields:
+- key: numar_pv
+  label: Număr PV
+  type: string
+  sample: Nr. 28372 din 23.10.2026
+- key: data_convocare
+  label: Data convocării
+  type: string
+  sample: 23.10.2026
+- key: perioada_servicii
+  label: Perioada servicii
+  type: string
+  sample: 01.09.-30.09.2026
+- key: valoare_servicii
+  label: Valoare servicii (TVA inclus)
+  type: string
+  sample: 121.00 lei
+- key: numar_factura_furnizor
+  label: Număr factură furnizor
+  type: string
+  sample: 2025UCM-11698
+- key: data_factura_furnizor
+  label: Data factură furnizor
+  type: string
+  sample: 21.10.2026
+- key: perioada_servicii_2
+  label: 01.09.-30.09.2026
+  type: string
+  sample: 01.09.-30.09.2026
+- key: referinta_raportare
+  label: 28347/12.10.2026
+  type: string
+  sample: 28347/12.10.2026

@@ -1,0 +1,68 @@
+template_id: upfr-fact-trim-iii
+label: PV fact trim III
+category: PV
+fields:
+- key: bold_sda_28378_din_29_10_2026
+  label: SDA 28378 din 29.10.2026
+  type: string
+  sample: SDA 28378 din 29.10.2026
+  human_review: true
+  review_reason: heuristic_slug
+- key: data_convocare
+  label: Data convocării
+  type: string
+  sample: 29.07.2026
+- key: valoare_servicii
+  label: Valoare servicii (TVA inclus)
+  type: string
+  sample: 150.807,83
+- key: bold_bcrtv202601076
+  label: BCRTV202601076
+  type: string
+  sample: BCRTV202601076
+  human_review: true
+  review_reason: heuristic_slug
+- key: data_factura_furnizor
+  label: Data factură furnizor
+  type: string
+  sample: 27.10.2026
+- key: perioada_servicii
+  label: Perioada servicii
+  type: string
+  sample: 01.07-30.09.2026
+- key: referinta_raportare
+  label: 28282/19.08.2026
+  type: string
+  sample: 28282/19.08.2026
+- key: referinta_raportare_2
+  label: 28329/18.09.2026
+  type: string
+  sample: 28329/18.09.2026
+- key: referinta_raportare_3
+  label: 28360/22.10.2026
+  type: string
+  sample: 28360/22.10.2026
+- key: referinta_de_calcul
+  label: 46889/20.10.2026
+  type: string
+  sample: 46889/20.10.2026
+- key: referinta_de_calcul_2
+  label: 28366/23.10.2026
+  type: string
+  sample: 28366/23.10.2026
+- key: perioada_servicii_2
+  label: 01.07-30.09.2026
+  type: string
+  sample: 01.07-30.09.2026
+- key: referinta_raportare_4
+  label: 28282/19.08.2026
+  type: string
+  sample: 28282/19.08.2026
+- key: referinta_raportare_5
+  label: 28329/18.09.2026
+  type: string
+  sample: 28329/18.09.2026
+- key: referinta_raportare_6
+  label: 28360/22.10.2026
+  type: string
+  sample: 28360/22.10.2026
