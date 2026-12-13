@@ -29,11 +29,16 @@ class ManifestSchemaTests(unittest.TestCase):
         converted = [
             t for g in manifest.groups for t in g.templates if t.status == "converted"
         ]
-        self.assertEqual(len(converted), 3)
+        self.assertEqual(len(converted), 14)
         ids = {t.id for t in converted}
         self.assertIn("ucmr-ada-internet-cerbul-de-aur", ids)
         self.assertIn("credidam-cfpd-internet-tvrplus", ids)
         self.assertIn("ucmr-ada-trim-iii-bmat", ids)
+        self.assertIn("ucmr-ada-internet-tvrplus", ids)
+        inventory_only = [
+            t for g in manifest.groups for t in g.templates if t.status == "inventory_only"
+        ]
+        self.assertEqual({t.id for t in inventory_only}, {"dacin-sara-ds-receptie-trim-ii", "visarta-trim-iii"})
 
     def test_groups_with_converted_non_empty(self) -> None:
         manifest = load_pv_manifest()
