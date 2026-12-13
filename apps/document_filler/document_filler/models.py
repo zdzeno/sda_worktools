@@ -7,6 +7,17 @@ from pathlib import Path
 from typing import Literal
 
 FieldType = Literal["string"]
+ResponsiblePickMode = Literal["name", "function", "line"]
+
+
+@dataclass(frozen=True)
+class Responsible:
+    """Person who may sign or appear on a PV footer / commission table."""
+
+    id: str
+    prenume: str
+    nume: str
+    functie: str
 
 
 @dataclass(frozen=True)
@@ -17,6 +28,7 @@ class FieldDefinition:
     sample: str | None = None
     required: bool = False
     default_from_settings: bool = False
+    from_responsibles: ResponsiblePickMode | None = None
     human_review: bool = False
     review_reason: str | None = None
 

@@ -22,6 +22,13 @@ def load_field_schema(schema_path: Path) -> FieldSchema:
         field_type = str(entry.get("type", "string"))
         if field_type != "string":
             field_type = "string"
+        pick_raw = entry.get("from_responsibles")
+        pick_mode = None
+        if pick_raw is True:
+            pick_mode = "line"
+        elif pick_raw in ("name", "function", "line"):
+            pick_mode = pick_raw
+
         fields.append(
             FieldDefinition(
                 key=str(entry["key"]),
@@ -30,6 +37,7 @@ def load_field_schema(schema_path: Path) -> FieldSchema:
                 sample=entry.get("sample"),
                 required=bool(entry.get("required", False)),
                 default_from_settings=bool(entry.get("default_from_settings", False)),
+                from_responsibles=pick_mode,
                 human_review=bool(entry.get("human_review", False)),
                 review_reason=entry.get("review_reason"),
             )

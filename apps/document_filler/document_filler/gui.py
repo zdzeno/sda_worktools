@@ -20,6 +20,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from document_filler.responsibles_dialog import ResponsiblesDialog
+
 from document_filler.models import FieldSchema, PvManifest, TemplateGroup, TemplateRef
 from document_filler.services.context import (
     build_render_context,
@@ -30,9 +32,14 @@ from document_filler.services.filler import render_template
 from document_filler.services.manifest import load_pv_manifest
 from document_filler.services.paths import default_output_dir, pv_templates_root
 from document_filler.services.schema import load_schema_for_template
+from document_filler.services.responsibles import (
+    responsible_pick_mode,
+    suggestion_values_for_mode,
+)
 from document_filler.services.settings import (
     get_field_defaults,
     get_last_output_dir,
+    get_responsibles,
     set_last_output_dir,
     update_field_defaults,
 )
@@ -51,7 +58,8 @@ class DocumentFillerWindow(QMainWindow):
         self._groups: list[TemplateGroup] = list(self._manifest.groups_with_converted())
         self._current_template: TemplateRef | None = None
         self._current_schema: FieldSchema | None = None
-        self._field_inputs: dict[str, QLineEdit] = {}
+        self._field_inputs: dict[str, QWidget] = {}
+        self._last_form_values: dict[str, str] = {}
 
         central = QWidget()
         self.setCentralWidget(central)
@@ -65,6 +73,16 @@ class DocumentFillerWindow(QMainWindow):
         )
         intro.setWordWrap(True)
         layout.addWidget(intro)
+
+        settings_row = QHBoxLayout()
+        settings_row.addStretch(1)
+        self.responsibles_btn = QPushButton("Responsibles…")
+        self.responsibles_btn.setToolTip(
+            "Manage prenume, nume, and funcție for PV signatories and commission members."
+        )
+        self.responsibles_btn.clicked.connect(self._open_responsibles)
+        settings_row.addWidget(self.responsibles_btn)
+        layout.addLayout(settings_row)
 
         form_box = QGroupBox("Template")
         form = QFormLayout(form_box)
@@ -201,26 +219,66 @@ class DocumentFillerWindow(QMainWindow):
         self._clear_fields()
         self.fields_placeholder.setVisible(False)
         self.fields_scroll.setVisible(True)
+        self._last_form_values = dict(values)
 
+        people = get_responsibles()
         for field in schema.fields:
-            edit = QLineEdit(values.get(field.key, ""))
-            if field.sample:
-                edit.setPlaceholderText(field.sample)
-            hint_parts: list[str] = []
+            initial = values.get(field.key, "")
+            pick_mode = responsible_pick_mode(field)
+            widget: QWidget
+            if pick_mode is not None:
+                combo = QComboBox()
+                combo.setEditable(True)
+                combo.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
+                suggestions = suggestion_values_for_mode(people, pick_mode)
+                combo.addItem("")
+                for text in suggestions:
+                    combo.addItem(text)
+                combo.setCurrentText(initial)
+                if field.sample:
+                    line_edit = combo.lineEdit()
+                    if line_edit is not None:
+                        line_edit.setPlaceholderText(field.sample)
+                widget = combo
+                hint_parts = ["pick from responsibles"]
+            else:
+                edit = QLineEdit(initial)
+                if field.sample:
+                    edit.setPlaceholderText(field.sample)
+                widget = edit
+                hint_parts = []
             if field.default_from_settings:
                 hint_parts.append("default from settings")
             if field.required:
                 hint_parts.append("required")
             if hint_parts:
-                edit.setToolTip(", ".join(hint_parts))
-            self._field_inputs[field.key] = edit
+                widget.setToolTip(", ".join(hint_parts))
+            self._field_inputs[field.key] = widget
             label = field.label
             if field.required:
                 label = f"{label} *"
-            self.fields_form.addRow(label, edit)
+            self.fields_form.addRow(label, widget)
+
+    @staticmethod
+    def _widget_text(widget: QWidget) -> str:
+        if isinstance(widget, QComboBox):
+            return widget.currentText()
+        if isinstance(widget, QLineEdit):
+            return widget.text()
+        return ""
 
     def _collect_form_values(self) -> dict[str, str]:
-        return {key: edit.text() for key, edit in self._field_inputs.items()}
+        return {
+            key: self._widget_text(widget) for key, widget in self._field_inputs.items()
+        }
+
+    def _open_responsibles(self) -> None:
+        dialog = ResponsiblesDialog(self)
+        dialog.exec()
+        if self._current_schema is not None:
+            current = self._collect_form_values()
+            merged = {**self._last_form_values, **current}
+            self._build_field_form(self._current_schema, merged)
 
     def _update_export_state(self) -> None:
         enabled = self._current_template is not None and self._current_schema is not None
