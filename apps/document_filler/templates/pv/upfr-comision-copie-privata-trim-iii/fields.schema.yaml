@@ -2,10 +2,20 @@ template_id: upfr-comision-copie-privata-trim-iii
 label: PV Comision Copie Privată TRIM III
 category: PV
 fields:
-- key: numar_pv
+- key: numar_pv_serial
   label: Număr PV
-  type: string
+  type: pv_serial
   sample: 28403 din 20.11.2026
+  required: true
+  pv_serial:
+    context_key: numar_pv
+    date_field: data_convocare
+    pattern: '{serial} din {date}'
+- key: data_convocare
+  label: Data convocării
+  type: date
+  required: true
+  sample: 20.11.2026
 - key: numar_pv_2
   label: nr. 276 din 11.11.2026
   type: string
@@ -13,8 +23,8 @@ fields:
 - key: perioada_servicii
   label: Perioada servicii
   type: string
-  sample: 20.11.2026 pentru a proceda la recepţia cantitativă şi calitativă a serviciilor
-    de furnizate de UPFR, în perioada 01.07-30.09.2026
+  sample: 20.11.2026 pentru a proceda la recepţia cantitativă şi calitativă a serviciilor de furnizate
+    de UPFR, în perioada 01.07-30.09.2026
 - key: referinta_sda
   label: 9257/27.04.2026
   type: string
@@ -25,7 +35,7 @@ fields:
   sample: Nr. 22231 din 17.11.2026;
 - key: bold_13_47
   label: 13,47
-  type: string
+  type: amount
   sample: 13,47
   human_review: true
   review_reason: heuristic_slug
@@ -41,21 +51,26 @@ fields:
   review_reason: short_fragment
 - key: bold_22231
   label: '22231'
-  type: string
+  type: amount
   sample: '22231'
   human_review: true
   review_reason: heuristic_slug
 - key: data_factura_furnizor
   label: Data factură furnizor
-  type: string
+  type: date
   sample: 17.11.2026
 - key: perioada_servicii_2
   label: 01.07-30.09.2026
-  type: string
+  type: date_range
+  required: true
   sample: 01.07-30.09.2026
+  date_range:
+    format: '{start}-{end}'
+    start_part: day_month
+    end_part: day_month_year
 - key: bold_74_21
   label: 74,21
-  type: string
+  type: amount
   sample: 74,21
   human_review: true
   review_reason: heuristic_slug
@@ -67,15 +82,15 @@ fields:
   review_reason: heuristic_slug
 - key: valoare_servicii
   label: Valoare servicii (TVA inclus)
-  type: string
+  type: amount
   sample: 11.13 lei
 - key: valoare_servicii_2
   label: 2.34 lei,
-  type: string
+  type: amount
   sample: 2.34 lei,
 - key: bold_13_47_2
   label: 13,47
-  type: string
+  type: amount
   sample: 13,47
   human_review: true
   review_reason: heuristic_slug
@@ -87,13 +102,13 @@ fields:
   review_reason: heuristic_slug
 - key: bold_22231_2
   label: '22231'
-  type: string
+  type: amount
   sample: '22231'
   human_review: true
   review_reason: heuristic_slug
 - key: data_incheiere_pv
   label: Data încheierii PV
-  type: string
+  type: date
   sample: 17.11.2026
   human_review: true
   review_reason: incheiere_date

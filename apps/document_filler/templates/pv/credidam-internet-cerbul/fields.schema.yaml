@@ -2,10 +2,15 @@ template_id: credidam-internet-cerbul
 label: Proces verbal CREDIDAM — internet (Cerbul)
 category: PV
 fields:
-- key: numar_pv
+- key: numar_pv_serial
   label: Număr PV
-  type: string
+  type: pv_serial
   sample: 28411 din 24.11.2026
+  required: true
+  pv_serial:
+    context_key: numar_pv
+    date_field: data_convocare
+    pattern: '{serial} din {date}'
 - key: perioada_servicii
   label: Perioada servicii
   type: string
@@ -13,15 +18,21 @@ fields:
   default_from_settings: true
 - key: data_convocare
   label: Data convocării
-  type: string
+  type: date
   sample: 24.11.2026
+  required: true
 - key: perioada_servicii_2
   label: 01-31.10.2026
-  type: string
+  type: date_range
+  required: true
   sample: 01-31.10.2026
+  date_range:
+    format: '{start}-{end}'
+    start_part: day
+    end_part: day_month_year
 - key: valoare_servicii
   label: Valoare servicii (TVA inclus)
-  type: string
+  type: amount
   sample: 12,10 lei
 - key: numar_factura_furnizor
   label: Număr factură furnizor
@@ -29,16 +40,18 @@ fields:
   sample: nr. CRD602045 din 04.11.2026
 - key: data_factura_furnizor
   label: Data factură furnizor
-  type: string
+  type: date
   sample: 04.11.2026
 - key: perioada_servicii_3
   label: 01-31.10.2026
-  type: string
-  sample: 01-31.10.2026
+  type: mirror
+  mirror:
+    source_key: perioada_servicii_2
 - key: perioada_servicii_4
   label: 01-31.10.2026
-  type: string
-  sample: 01-31.10.2026
+  type: mirror
+  mirror:
+    source_key: perioada_servicii_2
 - key: bold_octombrie_2026
   label: Octombrie 2026
   type: string

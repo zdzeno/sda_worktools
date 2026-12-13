@@ -2,32 +2,44 @@ template_id: ucmr-ada-trim-iii-bmat
 label: PROCES verbal TRIM III 2026 UCMR ADA (+ BMAT)
 category: PV
 fields:
-- key: numar_pv
+- key: numar_pv_serial
   label: Număr PV
-  type: string
+  type: pv_serial
+  required: true
   sample: Nr.  SDA 28383 din 30.10.2026
+  pv_serial:
+    context_key: numar_pv
+    date_field: data_convocare
+    pattern: "Nr.  SDA {serial} din {date}"
 - key: data_convocare
   label: Data convocării
-  type: string
+  type: date
+  required: true
   sample: 30.10.2026
 - key: perioada_servicii
   label: Perioada servicii
-  type: string
+  type: date_range
+  required: true
   sample: 01.07-30.09.2026
+  date_range:
+    format: "{start}-{end}"
+    start_part: day_month
+    end_part: day_month_year
 - key: referinta_sda_adresa
-  label: 28363/22.10.2026
+  label: Referință adresă SDA
   type: string
   sample: 28363/22.10.2026
 - key: referinta_furnizor_bmat
-  label: . 7706/26.10.2026
+  label: Referință furnizor BMAT
   type: string
   sample: . 7706/26.10.2026
 - key: perioada_servicii_2
-  label: 01.07-30.09.2026
-  type: string
-  sample: 01.07-30.09.2026
+  type: mirror
+  label: Perioada servicii (în text)
+  mirror:
+    source_key: perioada_servicii
 - key: referinta_furnizor_bmat_2
-  label: 27614/03.03.2026
+  label: Referință furnizor BMAT (2)
   type: string
   sample: 27614/03.03.2026
 - key: procent_bmat
@@ -36,7 +48,7 @@ fields:
   sample: ',830667 %'
 - key: valoare_servicii
   label: Valoare servicii (TVA inclus)
-  type: string
+  type: amount
   sample: 1.028.796,60
 - key: numar_factura_furnizor
   label: Număr factură furnizor
@@ -44,38 +56,39 @@ fields:
   sample: 2025UCM-11776
 - key: data_factura_furnizor
   label: Data factură furnizor
-  type: string
+  type: date
   sample: 26.10.2026
 - key: valoare_fara_tva
   label: Valoare fără TVA (factură)
-  type: string
+  type: amount
   sample: 845.628,48
 - key: referinta_sda_adresa_2
-  label: 28363/22.10.2026
+  label: Referință adresă SDA (2)
   type: string
   sample: 28363/22.10.2026
 - key: valoare_tva
   label: Valoare TVA (factură)
-  type: string
+  type: amount
   sample: 183.168,12
 - key: referinta_sda_pondere
-  label: 7706/26.10.2026.
+  label: Referință pondere SDA
   type: string
   sample: 7706/26.10.2026.
 - key: perioada_servicii_3
-  label: 01.07-30.09.2026
-  type: string
-  sample: 01.07-30.09.2026
+  type: mirror
+  label: Perioada servicii (în text)
+  mirror:
+    source_key: perioada_servicii
 - key: referinta_raportare
-  label: 28280/19.08.2026
+  label: Referință raportare
   type: string
   sample: 28280/19.08.2026
 - key: referinta_raportare_2
-  label: 28327/18.09.2026
+  label: Referință raportare (2)
   type: string
   sample: 28327/18.09.2026
 - key: referinta_raportare_3
-  label: 28356/20.10.2026
+  label: Referință raportare (3)
   type: string
   sample: 28356/20.10.2026
 - key: referinta_de_calcul
@@ -83,42 +96,44 @@ fields:
   type: string
   sample: 46889/20.10.2026,
 - key: referinta_raportare_5
-  label: 28363/22.10.2026
+  label: Referință raportare (5)
   type: string
   sample: 28363/22.10.2026
 - key: referinta_furnizor_bmat_3
-  label: 7706/26.10.2026
+  label: Referință furnizor BMAT (3)
   type: string
   sample: 7706/26.10.2026
 - key: perioada_servicii_4
-  label: 01.07-30.09.2026
-  type: string
-  sample: 01.07-30.09.2026
+  type: mirror
+  label: Perioada servicii (în text)
+  mirror:
+    source_key: perioada_servicii
 - key: perioada_servicii_5
-  label: 01.07-30.09.2026
-  type: string
-  sample: 01.07-30.09.2026
+  type: mirror
+  label: Perioada servicii (în text)
+  mirror:
+    source_key: perioada_servicii
 - key: referinta_raportare_6
-  label: 28280/19.08.2026
+  label: Referință raportare (6)
   type: string
   sample: 28280/19.08.2026
 - key: referinta_raportare_7
-  label: 28327/18.09.2026
+  label: Referință raportare (7)
   type: string
   sample: 28327/18.09.2026
 - key: referinta_raportare_8
-  label: 28356/20.10.2026
+  label: Referință raportare (8)
   type: string
   sample: 28356/20.10.2026
 - key: procent_bmat_2
-  label: 22,301641% %
+  label: Procent BMAT (2)
   type: string
   sample: 22,301641% %
 - key: procent_bmat_3
-  label: 27,132308 %
+  label: Procent BMAT (3)
   type: string
   sample: 27,132308 %
 - key: referinta_furnizor_bmat_4
-  label: 7706/26.10.2026,
+  label: Referință furnizor BMAT (4)
   type: string
   sample: 7706/26.10.2026,

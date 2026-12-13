@@ -13,24 +13,27 @@ fields:
   type: string
   sample: DGI nr. 216 din 09.09.2026
 - key: perioada_servicii_2
-  label: 03.11.2026 pentru a proceda la recepţia cantitativă şi calitativă a serviciilor
-    furnizate de
+  label: 03.11.2026 pentru a proceda la recepţia cantitativă şi calitativă a serviciilor furnizate de
   type: string
-  sample: 03.11.2026 pentru a proceda la recepţia cantitativă şi calitativă a serviciilor
-    furnizate de
+  sample: 03.11.2026 pentru a proceda la recepţia cantitativă şi calitativă a serviciilor furnizate de
 - key: bold_copyro
   label: COPYRO
   type: string
   sample: COPYRO
   human_review: true
   review_reason: heuristic_slug
-- key: perioada_servicii_3
+- key: perioada_servicii_2
   label: 01.07-30.09.2026
-  type: string
+  type: date_range
+  required: true
   sample: 01.07-30.09.2026
+  date_range:
+    format: '{start}-{end}'
+    start_part: day_month
+    end_part: day_month_year
 - key: valoare_servicii
   label: Valoare servicii (TVA inclus)
-  type: string
+  type: amount
   sample: 16.008,74 lei
 - key: bold_asoca
   label: ASOCA
@@ -46,8 +49,9 @@ fields:
   review_reason: heuristic_slug
 - key: perioada_servicii_4
   label: 01.07-30.09.2026
-  type: string
-  sample: 01.07-30.09.2026
+  type: mirror
+  mirror:
+    source_key: perioada_servicii_3
 - key: referinta_sda_adresa
   label: 28374/26.10.2026
   type: string
@@ -62,8 +66,9 @@ fields:
   sample: 28375/27.10.2026
 - key: perioada_servicii_5
   label: 01.07-30.09.2026
-  type: string
-  sample: 01.07-30.09.2026
+  type: mirror
+  mirror:
+    source_key: perioada_servicii_3
 - key: referinta_sda_adresa_4
   label: 28375/27.10.2026.
   type: string

@@ -2,10 +2,20 @@ template_id: credidam-trim-iii
 label: PV trim III CREDIDAM
 category: PV
 fields:
-- key: numar_pv
+- key: numar_pv_serial
   label: Număr PV
-  type: string
+  type: pv_serial
   sample: Nr. 28396 din 12.11.2026
+  required: true
+  pv_serial:
+    context_key: numar_pv
+    date_field: data_convocare
+    pattern: Nr. {serial} din {date}
+- key: data_convocare
+  label: Data convocării
+  type: date
+  required: true
+  sample: 12.11.2026
 - key: bold_nr_25
   label: nr. 25
   type: string
@@ -17,14 +27,14 @@ fields:
   type: string
   sample: PDG nr. 276 din 11.11.2026
 - key: perioada_servicii_2
-  label: 12.11.2026 pentru a proceda la recepția cantitativă şi calitativă a serviciilor
-    furnizate de CREDIDAM în perioada 01.07-30.09.2026
+  label: 12.11.2026 pentru a proceda la recepția cantitativă şi calitativă a serviciilor furnizate de
+    CREDIDAM în perioada 01.07-30.09.2026
   type: string
-  sample: 12.11.2026 pentru a proceda la recepția cantitativă şi calitativă a serviciilor
-    furnizate de CREDIDAM în perioada 01.07-30.09.2026
+  sample: 12.11.2026 pentru a proceda la recepția cantitativă şi calitativă a serviciilor furnizate de
+    CREDIDAM în perioada 01.07-30.09.2026
 - key: valoare_servicii
   label: Valoare servicii (TVA inclus)
-  type: string
+  type: amount
   sample: 386.489,63
 - key: numar_factura_furnizor
   label: Număr factură furnizor
@@ -32,7 +42,7 @@ fields:
   sample: CRD602739
 - key: data_factura_furnizor
   label: Data factură furnizor
-  type: string
+  type: date
   sample: 11.11.2026
 - key: fragment_bold
   label: A.
@@ -70,10 +80,15 @@ fields:
   label: 28152/04.05.2026
   type: string
   sample: 28152/04.05.2026
-- key: perioada_servicii_3
+- key: perioada_servicii_2
   label: 01.07-30.09.2026
-  type: string
+  type: date_range
+  required: true
   sample: 01.07-30.09.2026
+  date_range:
+    format: '{start}-{end}'
+    start_part: day_month
+    end_part: day_month_year
 - key: referinta_raportare_5
   label: 28281/19.08.2026, 28328/18.09.2026
   type: string

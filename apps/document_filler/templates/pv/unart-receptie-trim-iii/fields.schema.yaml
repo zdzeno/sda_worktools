@@ -4,12 +4,18 @@ category: PV
 fields:
 - key: data_convocare
   label: Data convocării
-  type: string
+  type: date
   sample: 29.10.2026
+  required: true
 - key: perioada_servicii
   label: Perioada servicii
-  type: string
+  type: date_range
   sample: 01.07-30.09.2026
+  required: true
+  date_range:
+    format: '{start}-{end}'
+    start_part: day_month
+    end_part: day_month_year
 - key: bold_decizia_orda_nr_106_2013
   label: Decizia ORDA nr. 106/2013
   type: string
@@ -18,7 +24,7 @@ fields:
   review_reason: heuristic_slug
 - key: bold_188_88
   label: 188,88
-  type: string
+  type: amount
   sample: 188,88
   human_review: true
   review_reason: heuristic_slug
@@ -34,8 +40,9 @@ fields:
   review_reason: short_fragment
 - key: perioada_servicii_2
   label: 01.07-30.09.2026
-  type: string
-  sample: 01.07-30.09.2026
+  type: mirror
+  mirror:
+    source_key: perioada_servicii
 - key: referinta_raportare
   label: 28283/19.08.2026, 28330/18.09.2026,
   type: string
@@ -54,5 +61,6 @@ fields:
   sample: 28367/23.10.2026
 - key: perioada_servicii_3
   label: 01.07-30.09.2026
-  type: string
-  sample: 01.07-30.09.2026
+  type: mirror
+  mirror:
+    source_key: perioada_servicii

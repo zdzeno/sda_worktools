@@ -9,16 +9,14 @@ fields:
   human_review: true
   review_reason: heuristic_slug
 - key: bold_monitorizare_şi_furnizare_rapoarte_privi
-  label: monitorizare şi furnizare rapoarte privind opere muzicale radiodifuzate pe
-    canale SRTV
+  label: monitorizare şi furnizare rapoarte privind opere muzicale radiodifuzate pe canale SRTV
   type: string
-  sample: monitorizare şi furnizare rapoarte privind opere muzicale radiodifuzate
-    pe canale SRTV
+  sample: monitorizare şi furnizare rapoarte privind opere muzicale radiodifuzate pe canale SRTV
   human_review: true
   review_reason: heuristic_slug
 - key: data_incheiere_pv
   label: Data încheierii PV
-  type: string
+  type: date
   sample: 26.11.2026
   human_review: true
   review_reason: incheiere_date
@@ -42,8 +40,9 @@ fields:
   review_reason: heuristic_slug
 - key: data_convocare
   label: Data convocării
-  type: string
+  type: date
   sample: 26.11.2026
+  required: true
 - key: bold_octombrie_2026_2
   label: Octombrie 2026
   type: string
@@ -62,7 +61,7 @@ fields:
   sample: 36902/19.05.2026
 - key: bold_4627_26
   label: 4627,26
-  type: string
+  type: amount
   sample: 4627,26
   human_review: true
   review_reason: heuristic_slug
