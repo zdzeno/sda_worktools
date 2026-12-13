@@ -25,6 +25,7 @@ from PySide6.QtWidgets import (
 )
 
 from document_filler.models import FieldSchema, PvManifest, TemplateGroup, TemplateRef
+from document_filler.responsibles_dialog import ResponsiblesDialog
 from document_filler.services.context import (
     ValidationError,
     build_render_context,
@@ -40,10 +41,15 @@ from document_filler.services.paths import default_output_dir, pv_templates_root
 from document_filler.services.pdf_export import PdfConversionError, convert_docx_to_pdf
 from document_filler.services.preview import preview_export
 from document_filler.services.print_pdf import PrintCancelled, print_pdf_file
+from document_filler.services.responsibles import (
+    responsible_pick_mode,
+    suggestion_values_for_mode,
+)
 from document_filler.services.schema import date_range_subkeys, load_schema_for_template
 from document_filler.services.settings import (
     get_field_defaults,
     get_last_output_dir,
+    get_responsibles,
     set_last_output_dir,
     update_field_defaults,
 )
@@ -70,6 +76,7 @@ class DocumentFillerWindow(QMainWindow):
         self._field_labels: dict[str, QLabel] = {}
         self._pv_preview: QLabel | None = None
         self._pv_preview_serial_key: str | None = None
+        self._last_form_values: dict[str, str] = {}
         self._last_export_path: Path | None = None
 
         central = QWidget()
@@ -84,6 +91,16 @@ class DocumentFillerWindow(QMainWindow):
         )
         intro.setWordWrap(True)
         layout.addWidget(intro)
+
+        settings_row = QHBoxLayout()
+        settings_row.addStretch(1)
+        self.responsibles_btn = QPushButton("Responsibles…")
+        self.responsibles_btn.setToolTip(
+            "Manage prenume, nume, and funcție for PV signatories and commission members."
+        )
+        self.responsibles_btn.clicked.connect(self._open_responsibles)
+        settings_row.addWidget(self.responsibles_btn)
+        layout.addLayout(settings_row)
 
         form_box = QGroupBox("Template")
         form = QFormLayout(form_box)
@@ -269,7 +286,9 @@ class DocumentFillerWindow(QMainWindow):
         self._clear_fields()
         self.fields_placeholder.setVisible(False)
         self.fields_scroll.setVisible(True)
+        self._last_form_values = dict(values)
 
+        people = get_responsibles()
         for field in schema.fields:
             if field.type == "mirror":
                 continue
@@ -307,7 +326,7 @@ class DocumentFillerWindow(QMainWindow):
                 serial_edit = QLineEdit(values.get(field.key, ""))
                 if field.sample and field.pv_serial:
                     serial_edit.setPlaceholderText("ex. număr serial")
-                serial_edit.textChanged.connect(self._on_any_field_changed)
+                self._connect_field_change(serial_edit)
                 col.addWidget(serial_edit)
                 preview = QLabel("")
                 preview.setWordWrap(True)
@@ -319,23 +338,49 @@ class DocumentFillerWindow(QMainWindow):
                 self.fields_form.addRow(label, container)
 
             else:
-                edit = QLineEdit(values.get(field.key, ""))
-                if field.sample:
-                    edit.setPlaceholderText(field.sample)
+                initial = values.get(field.key, "")
+                pick_mode = responsible_pick_mode(field)
                 hint_parts: list[str] = []
+                widget: QWidget
+                if pick_mode is not None:
+                    combo = QComboBox()
+                    combo.setEditable(True)
+                    combo.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
+                    for text in suggestion_values_for_mode(people, pick_mode):
+                        combo.addItem(text)
+                    combo.setCurrentText(initial)
+                    if field.sample:
+                        line_edit = combo.lineEdit()
+                        if line_edit is not None:
+                            line_edit.setPlaceholderText(field.sample)
+                    hint_parts.append("pick from responsibles")
+                    widget = combo
+                else:
+                    edit = QLineEdit(initial)
+                    if field.sample:
+                        edit.setPlaceholderText(field.sample)
+                    if field.type == "amount":
+                        hint_parts.append("sumă în lei")
+                    widget = edit
                 if field.default_from_settings:
                     hint_parts.append("default from settings")
                 if field.required:
                     hint_parts.append("required")
-                if field.type == "amount":
-                    hint_parts.append("sumă în lei")
                 if hint_parts:
-                    edit.setToolTip(", ".join(hint_parts))
-                edit.textChanged.connect(self._on_any_field_changed)
-                self._field_widgets[field.key] = edit
-                self.fields_form.addRow(label, edit)
+                    widget.setToolTip(", ".join(hint_parts))
+                self._connect_field_change(widget)
+                self._field_widgets[field.key] = widget
+                self.fields_form.addRow(label, widget)
 
         self._update_pv_preview()
+
+    def _connect_field_change(self, widget: QWidget) -> None:
+        if isinstance(widget, QLineEdit):
+            widget.textChanged.connect(self._on_any_field_changed)
+        elif isinstance(widget, QDateEdit):
+            widget.dateChanged.connect(self._on_any_field_changed)
+        elif isinstance(widget, QComboBox):
+            widget.currentTextChanged.connect(self._on_any_field_changed)
 
     def _on_any_field_changed(self, *_args: object) -> None:
         self._update_pv_preview()
@@ -372,14 +417,20 @@ class DocumentFillerWindow(QMainWindow):
             "În document: numărul PV va include data convocării automat."
         )
 
+    @staticmethod
+    def _widget_text(widget: QWidget) -> str:
+        if isinstance(widget, QComboBox):
+            return widget.currentText()
+        if isinstance(widget, QLineEdit):
+            return widget.text()
+        if isinstance(widget, QDateEdit):
+            return DocumentFillerWindow._date_to_text(widget)
+        return ""
+
     def _collect_form_values(self) -> dict[str, str]:
-        values: dict[str, str] = {}
-        for key, widget in self._field_widgets.items():
-            if isinstance(widget, QDateEdit):
-                values[key] = self._date_to_text(widget)
-            elif isinstance(widget, QLineEdit):
-                values[key] = widget.text()
-        return values
+        return {
+            key: self._widget_text(widget) for key, widget in self._field_widgets.items()
+        }
 
     def _refresh_field_warnings(self) -> None:
         schema = self._current_schema
@@ -407,18 +458,26 @@ class DocumentFillerWindow(QMainWindow):
         for key, widget in self._field_widgets.items():
             warn = key in issue_keys or (key in required and self._widget_is_empty(key))
             style = INPUT_WARNING_STYLE if warn else ""
-            if isinstance(widget, QLineEdit):
-                widget.setStyleSheet(style)
-            elif isinstance(widget, QDateEdit):
+            if isinstance(widget, QLineEdit | QDateEdit | QComboBox):
                 widget.setStyleSheet(style)
 
     def _widget_is_empty(self, key: str) -> bool:
         widget = self._field_widgets.get(key)
         if isinstance(widget, QLineEdit):
             return not widget.text().strip()
+        if isinstance(widget, QComboBox):
+            return not widget.currentText().strip()
         if isinstance(widget, QDateEdit):
             return False
         return False
+
+    def _open_responsibles(self) -> None:
+        dialog = ResponsiblesDialog(self)
+        dialog.exec()
+        if self._current_schema is not None:
+            current = self._collect_form_values()
+            merged = {**self._last_form_values, **current}
+            self._build_field_form(self._current_schema, merged)
 
     def _update_export_state(self) -> None:
         enabled = self._current_template is not None and self._current_schema is not None

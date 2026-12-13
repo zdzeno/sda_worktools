@@ -114,6 +114,12 @@ def load_field_schema(schema_path: Path) -> FieldSchema:
             continue
         field_type = _field_type(str(entry.get("type", "string")))
         key = str(entry["key"])
+        pick_raw = entry.get("from_responsibles")
+        pick_mode = None
+        if pick_raw is True:
+            pick_mode = "line"
+        elif pick_raw in ("name", "function", "line"):
+            pick_mode = pick_raw
         pv_serial = _load_pv_serial(entry, key) if field_type == "pv_serial" else None
         date_range = _load_date_range(entry) if field_type == "date_range" else None
         mirror = _load_mirror(entry) if field_type == "mirror" else None
@@ -133,6 +139,7 @@ def load_field_schema(schema_path: Path) -> FieldSchema:
                 sample=entry.get("sample"),
                 required=bool(entry.get("required", False)),
                 default_from_settings=bool(entry.get("default_from_settings", False)),
+                from_responsibles=pick_mode,
                 human_review=bool(entry.get("human_review", False)),
                 review_reason=entry.get("review_reason"),
                 pv_serial=pv_serial,
