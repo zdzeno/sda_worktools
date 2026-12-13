@@ -38,7 +38,10 @@ class ManifestSchemaTests(unittest.TestCase):
         inventory_only = [
             t for g in manifest.groups for t in g.templates if t.status == "inventory_only"
         ]
-        self.assertEqual({t.id for t in inventory_only}, {"dacin-sara-ds-receptie-trim-ii", "visarta-trim-iii"})
+        self.assertEqual(
+            {t.id for t in inventory_only},
+            {"dacin-sara-ds-receptie-trim-ii", "visarta-trim-iii"},
+        )
 
     def test_groups_with_converted_non_empty(self) -> None:
         manifest = load_pv_manifest()
