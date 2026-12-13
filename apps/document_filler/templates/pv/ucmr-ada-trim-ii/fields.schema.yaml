@@ -1,0 +1,89 @@
+template_id: ucmr-ada-trim-ii
+label: PROCES verbal TRIM II UCMR ADA
+category: PV
+fields:
+- key: numar_pv_serial
+  label: Număr PV
+  type: pv_serial
+  sample: Nr.  SDA 28257 din 27.07.2026
+  required: true
+  pv_serial:
+    context_key: numar_pv
+    date_field: data_convocare
+    pattern: Nr.  SDA {serial} din {date}
+- key: data_convocare
+  label: Data convocării
+  type: date
+  sample: 27.07.2026
+  required: true
+- key: perioada_servicii
+  label: Perioada servicii
+  type: date_range
+  sample: 01.04-30.06.2026
+  required: true
+  date_range:
+    format: '{start}-{end}'
+    start_part: day_month
+    end_part: day_month_year
+- key: referinta_sda_adresa
+  label: 28249/24.07.2026
+  type: string
+  sample: 28249/24.07.2026
+- key: valoare_servicii
+  label: Valoare servicii (TVA inclus)
+  type: amount
+  sample: 869.821,27
+- key: numar_factura_furnizor
+  label: Număr factură furnizor
+  type: string
+  sample: 2025UCM-10150
+- key: data_factura_furnizor
+  label: Data factură furnizor
+  type: date
+  sample: 24.07.2026
+- key: perioada_servicii_2
+  label: 01.04-30.06.2026
+  type: mirror
+  mirror:
+    source_key: perioada_servicii
+- key: referinta_raportare
+  label: 28178/20.05.2026
+  type: string
+  sample: 28178/20.05.2026
+- key: referinta_raportare_2
+  label: 28214/22.06.2026
+  type: string
+  sample: 28214/22.06.2026
+- key: referinta_raportare_3
+  label: 28241/20.07.2026
+  type: string
+  sample: 28241/20.07.2026
+- key: referinta_raportare_4
+  label: 44026/20.07.2026,
+  type: string
+  sample: 44026/20.07.2026,
+- key: referinta_raportare_5
+  label: 28249/24.07.2026
+  type: string
+  sample: 28249/24.07.2026
+- key: perioada_servicii_3
+  label: 01.04-30.06.2026
+  type: mirror
+  mirror:
+    source_key: perioada_servicii
+- key: referinta_raportare_6
+  label: 28178/20.05.2026
+  type: string
+  sample: 28178/20.05.2026
+- key: referinta_raportare_7
+  label: 28214/22.06.2026
+  type: string
+  sample: 28214/22.06.2026
+- key: referinta_raportare_8
+  label: 28241/20.07.2026
+  type: string
+  sample: 28241/20.07.2026
+- key: procent_bmat
+  label: Procent BMAT
+  type: string
+  sample: 21,880464%

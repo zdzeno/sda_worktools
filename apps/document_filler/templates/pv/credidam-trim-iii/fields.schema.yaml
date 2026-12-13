@@ -1,0 +1,99 @@
+template_id: credidam-trim-iii
+label: PV trim III CREDIDAM
+category: PV
+fields:
+- key: numar_pv_serial
+  label: Număr PV
+  type: pv_serial
+  sample: Nr. 28396 din 12.11.2026
+  required: true
+  pv_serial:
+    context_key: numar_pv
+    date_field: data_convocare
+    pattern: Nr. {serial} din {date}
+- key: data_convocare
+  label: Data convocării
+  type: date
+  required: true
+  sample: 12.11.2026
+- key: bold_nr_25
+  label: nr. 25
+  type: string
+  sample: nr. 25
+  human_review: true
+  review_reason: heuristic_slug
+- key: perioada_servicii
+  label: Perioada servicii
+  type: string
+  sample: PDG nr. 276 din 11.11.2026
+- key: perioada_servicii_2
+  label: 12.11.2026 pentru a proceda la recepția cantitativă şi calitativă a serviciilor furnizate de
+    CREDIDAM în perioada 01.07-30.09.2026
+  type: string
+  sample: 12.11.2026 pentru a proceda la recepția cantitativă şi calitativă a serviciilor furnizate de
+    CREDIDAM în perioada 01.07-30.09.2026
+- key: valoare_servicii
+  label: Valoare servicii (TVA inclus)
+  type: amount
+  sample: 386.489,63
+- key: numar_factura_furnizor
+  label: Număr factură furnizor
+  type: string
+  sample: CRD602739
+- key: data_factura_furnizor
+  label: Data factură furnizor
+  type: date
+  sample: 11.11.2026
+- key: fragment_bold
+  label: A.
+  type: string
+  sample: A.
+  human_review: true
+  review_reason: short_fragment
+- key: referinta_raportare
+  label: 28281/19.08.2026, 28328/18.09.2026
+  type: string
+  sample: 28281/19.08.2026, 28328/18.09.2026
+- key: referinta_raportare_2
+  label: 28359/22.10.2026
+  type: string
+  sample: 28359/22.10.2026
+- key: bold_de
+  label: DE.
+  type: string
+  sample: DE.
+  human_review: true
+  review_reason: heuristic_slug
+- key: referinta_raportare_3
+  label: 46889/20.10.2026
+  type: string
+  sample: 46889/20.10.2026
+- key: referinta_raportare_4
+  label: 28365/22.10.2026
+  type: string
+  sample: 28365/22.10.2026
+- key: referinta_sda
+  label: 28089/19.03.2026
+  type: string
+  sample: 28089/19.03.2026
+- key: referinta_sda_2
+  label: 28152/04.05.2026
+  type: string
+  sample: 28152/04.05.2026
+- key: perioada_servicii_2
+  label: 01.07-30.09.2026
+  type: date_range
+  required: true
+  sample: 01.07-30.09.2026
+  date_range:
+    format: '{start}-{end}'
+    start_part: day_month
+    end_part: day_month_year
+- key: referinta_raportare_5
+  label: 28281/19.08.2026, 28328/18.09.2026
+  type: string
+  sample: 28281/19.08.2026, 28328/18.09.2026
+- key: referinta_raportare_6
+  label: 28359/22.10.2026
+  type: string
+  sample: 28359/22.10.2026

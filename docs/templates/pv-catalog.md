@@ -6,29 +6,33 @@ Category **PV** (Proces Verbal) — inventory from Google Drive folder **Templat
 
 | Template id | Romanian title (from file) | Sub-category | Unique keys | Review flags |
 |-------------|-------------------------------|--------------|-------------|----------------|
-| `ucmr-ada-internet-cerbul-de-aur` | PROCES VERBAL UCMR-ADA internet — Cerbul de Aur | document | 8 | 0 |
+| `copyro-trim-iii` | PV trim III COPYRO | document_set | 14 | 4 |
 | `credidam-cfpd-internet-tvrplus` | Proces verbal CREDIDAM CFPD septembrie (TVR Plus) | document | 10 | 0 |
+| `credidam-internet-cerbul` | Proces verbal CREDIDAM — internet (Cerbul) | document | 12 | 1 |
+| `credidam-trim-iii` | PV trim III CREDIDAM | document_set | 18 | 3 |
+| `mediaforest-lunar` | PV MEDIAFOREST — lunar | document | 24 | 19 |
+| `ucmr-ada-internet-cerbul-de-aur` | PROCES VERBAL UCMR-ADA internet — Cerbul de Aur | document | 8 | 0 |
+| `ucmr-ada-internet-tvrplus` | PROCES VERBAL UCMR-ADA internet — TVR Plus | document | 8 | 0 |
+| `ucmr-ada-trim-ii` | PROCES verbal TRIM II UCMR ADA | document_set | 18 | 0 |
+| `ucmr-ada-trim-ii-bmat-diferenta` | Raportări TRIM II — diferență BMAT | document_set | 46 | 12 |
 | `ucmr-ada-trim-iii-bmat` | PROCES verbal TRIM III UCMR ADA (+ BMAT) | document_set | 30 | 0 |
+| `unart-receptie-trim-iii` | PV UNART recepție TRIM III | document_set | 12 | 3 |
+| `upfr-comision-copie-privata-trim-iii` | PV Comision Copie Privată TRIM III | document_set | 20 | 10 |
+| `upfr-fact-trim-iii` | PV fact trim III | document_set | 15 | 2 |
+| `upfr-internet` | PV Internet (lunar) | document | 6 | 1 |
 
 Sidecar schemas live beside each template: `fields.schema.yaml`. Entries with `human_review: true` need Zeno's pass on **field keys** (not only labels). Settings-backed defaults are marked `default_from_settings: true` when the analyzer sees contract/licență/PDG context (may include false positives — trim in review).
 
+**TVR Plus (UCMR online):** Drive ships `tvr.plus.doc`; repo keeps the original under `_sources/` and a LibreOffice-derived `.docx` used for conversion.
+
 ## Drive inventory not yet converted
+
+Deferred groups (**DACIN SARA**, **VISARTA**) per catalog rules — remain `inventory_only` in `manifest.yaml`:
 
 | Group | File name | Notes |
 |-------|-----------|--------|
-| UCMR online | PROCES VERBAL UCMR-ADA internet septembrie 2026 tvr.plus.doc | Legacy `.doc` |
-| UCMR set | PROCES verbal TRIM II 2026 UCMR ADA.docx | |
-| UCMR set | PROCES verbal raportari TRIM II 2026_diferenta BMAT.docx | |
-| CREDIDAM | Proces verbal CREDIDAM internet octombrie 2026 cerb.docx | |
-| CREDIDAM | PV trim III 2026 CREDIDAM.docx | document_set |
-| UPFR | PV Comision Copie Privată TRIM III 2026 UPFR.docx | |
-| DACIN SARA | PV DS receptie trim II 2026.docx | |
-| UPFR | PV fact trim III 2026 UPFR.docx | |
-| UPFR | PV Internet SEPTEMBRIE 2026 UPFR.docx | |
-| Mediaforest | PV MEDIAFOREST - OCTOMBRIE 2026.docx | |
-| COPYRO | PV trim III 2026 COPYRO.docx | |
-| UNART | PV UNART RECEPTIE TRIM III 2026.docx | |
-| VISARTA | PV trim III 2026.docx | |
+| DACIN SARA | PV DS receptie trim II 2026.docx | document_set |
+| VISARTA | PV trim III 2026.docx | document_set |
 
 ## Field patterns (observed)
 

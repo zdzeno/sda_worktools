@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import tempfile
 from pathlib import Path
 
 from PySide6.QtCore import QDate
 from PySide6.QtWidgets import (
+    QCheckBox,
     QComboBox,
     QDateEdit,
     QFileDialog,
@@ -35,6 +37,9 @@ from document_filler.services.context import (
 from document_filler.services.filler import render_template
 from document_filler.services.manifest import load_pv_manifest
 from document_filler.services.paths import default_output_dir, pv_templates_root
+from document_filler.services.pdf_export import PdfConversionError, convert_docx_to_pdf
+from document_filler.services.preview import preview_export
+from document_filler.services.print_pdf import PrintCancelled, print_pdf_file
 from document_filler.services.schema import date_range_subkeys, load_schema_for_template
 from document_filler.services.settings import (
     get_field_defaults,
@@ -43,7 +48,6 @@ from document_filler.services.settings import (
     update_field_defaults,
 )
 from document_filler.services.validation import compose_pv_line, validate_ro_date
-
 
 WARNING_STYLE = "color: #c0392b; font-weight: 600;"
 INPUT_WARNING_STYLE = "border: 1px solid #c0392b;"
@@ -66,6 +70,7 @@ class DocumentFillerWindow(QMainWindow):
         self._field_labels: dict[str, QLabel] = {}
         self._pv_preview: QLabel | None = None
         self._pv_preview_serial_key: str | None = None
+        self._last_export_path: Path | None = None
 
         central = QWidget()
         self.setCentralWidget(central)
@@ -74,8 +79,8 @@ class DocumentFillerWindow(QMainWindow):
         layout.setSpacing(12)
 
         intro = QLabel(
-            "Select a PV group and template, complete the fields, then export Word. "
-            "Values marked for settings are remembered for the next document."
+            "Select a PV group and template, complete the fields, then export Word or PDF "
+            "or print. Values marked for settings are remembered for the next document."
         )
         intro.setWordWrap(True)
         layout.addWidget(intro)
@@ -120,16 +125,31 @@ class DocumentFillerWindow(QMainWindow):
         export_layout.addWidget(self.export_docx)
 
         self.export_pdf = QPushButton("Export PDF")
-        self.export_pdf.setEnabled(False)
-        self.export_pdf.setToolTip("Coming in a later release")
+        self.export_pdf.clicked.connect(self._export_pdf)
         export_layout.addWidget(self.export_pdf)
 
         self.print_btn = QPushButton("Print")
-        self.print_btn.setEnabled(False)
-        self.print_btn.setToolTip("Coming in a later release")
+        self.print_btn.clicked.connect(self._print_document)
         export_layout.addWidget(self.print_btn)
 
+        self.preview_btn = QPushButton("Preview last export")
+        self.preview_btn.setEnabled(False)
+        self.preview_btn.setToolTip(
+            "Open the last exported file (in-app PDF preview when available)"
+        )
+        self.preview_btn.clicked.connect(self._preview_last_export)
+        export_layout.addWidget(self.preview_btn)
+
         layout.addWidget(export_box)
+
+        options_row = QHBoxLayout()
+        self.open_after_export = QCheckBox("Open after export")
+        self.open_after_export.setToolTip(
+            "Open the exported file when Word or PDF export completes"
+        )
+        options_row.addWidget(self.open_after_export)
+        options_row.addStretch()
+        layout.addLayout(options_row)
 
         self.status_label = QLabel("")
         self.status_label.setWordWrap(True)
@@ -403,6 +423,9 @@ class DocumentFillerWindow(QMainWindow):
     def _update_export_state(self) -> None:
         enabled = self._current_template is not None and self._current_schema is not None
         self.export_docx.setEnabled(enabled)
+        self.export_pdf.setEnabled(enabled)
+        self.print_btn.setEnabled(enabled)
+        self.preview_btn.setEnabled(self._last_export_path is not None)
 
     def _show_status(self, message: str) -> None:
         self.status_label.setText(message)
@@ -420,7 +443,97 @@ class DocumentFillerWindow(QMainWindow):
         set_last_output_dir(directory)
         return directory
 
+    def _prepare_export(
+        self,
+    ) -> tuple[dict[str, str], dict[str, str], Path] | None:
+        if self._current_template is None or self._current_schema is None:
+            return None
+
+        values = self._collect_form_values()
+        self._refresh_field_warnings()
+        try:
+            context = build_render_context(self._current_schema, values)
+        except ValidationError as exc:
+            QMessageBox.warning(self, "Câmpuri incomplete", str(exc))
+            return None
+
+        output_dir = self._pick_output_dir()
+        if output_dir is None:
+            self._show_status("Export cancelled.")
+            return None
+
+        return values, context, output_dir
+
+    def _finish_export(
+        self,
+        values: dict[str, str],
+        output_path: Path,
+        output_dir: Path,
+        *,
+        format_label: str,
+    ) -> None:
+        assert self._current_schema is not None
+        updates = collect_settings_updates(self._current_schema, values)
+        update_field_defaults(updates)
+        self._last_export_path = output_path
+        self._update_export_state()
+        self._show_status(f"Saved {output_path.name} ({format_label}) to {output_dir}")
+        QMessageBox.information(
+            self,
+            "Export complete",
+            f"Document saved to:\n{output_path}",
+        )
+        if self.open_after_export.isChecked():
+            self._open_preview(output_path)
+
+    def _render_docx(self, context: dict[str, str], output_dir: Path) -> Path:
+        assert self._current_template is not None
+        return render_template(
+            self._current_template,
+            self._current_template.directory(self._pv_root),
+            context,
+            output_dir,
+        )
+
+    def _open_preview(self, path: Path) -> None:
+        try:
+            preview_export(path, self)
+        except RuntimeError as exc:
+            QMessageBox.warning(self, "Preview", str(exc))
+
     def _export_docx(self) -> None:
+        prepared = self._prepare_export()
+        if prepared is None:
+            return
+        values, context, output_dir = prepared
+
+        try:
+            output_path = self._render_docx(context, output_dir)
+        except (OSError, FileNotFoundError) as exc:
+            QMessageBox.critical(self, "Export failed", str(exc))
+            return
+
+        self._finish_export(values, output_path, output_dir, format_label="Word")
+
+    def _export_pdf(self) -> None:
+        prepared = self._prepare_export()
+        if prepared is None:
+            return
+        values, context, output_dir = prepared
+
+        try:
+            docx_path = self._render_docx(context, output_dir)
+            pdf_path = convert_docx_to_pdf(docx_path)
+        except (OSError, FileNotFoundError) as exc:
+            QMessageBox.critical(self, "Export failed", str(exc))
+            return
+        except PdfConversionError as exc:
+            QMessageBox.critical(self, "PDF export failed", str(exc))
+            return
+
+        self._finish_export(values, pdf_path, output_dir, format_label="PDF")
+
+    def _print_document(self) -> None:
         if self._current_template is None or self._current_schema is None:
             return
 
@@ -432,27 +545,30 @@ class DocumentFillerWindow(QMainWindow):
             QMessageBox.warning(self, "Câmpuri incomplete", str(exc))
             return
 
-        output_dir = self._pick_output_dir()
-        if output_dir is None:
-            self._show_status("Export cancelled.")
-            return
-
         try:
-            output_path = render_template(
-                self._current_template,
-                self._current_template.directory(self._pv_root),
-                context,
-                output_dir,
+            with tempfile.TemporaryDirectory() as tmp:
+                docx_path = self._render_docx(context, Path(tmp))
+                pdf_path = convert_docx_to_pdf(docx_path)
+                print_pdf_file(pdf_path, self)
+        except PrintCancelled:
+            self._show_status("Print cancelled.")
+            return
+        except (OSError, FileNotFoundError, RuntimeError) as exc:
+            QMessageBox.critical(self, "Print failed", str(exc))
+            return
+        except PdfConversionError as exc:
+            QMessageBox.critical(
+                self,
+                "Print failed",
+                f"Could not prepare a PDF for printing.\n\n{exc}",
             )
-        except (OSError, FileNotFoundError) as exc:
-            QMessageBox.critical(self, "Export failed", str(exc))
             return
 
         updates = collect_settings_updates(self._current_schema, values)
         update_field_defaults(updates)
-        self._show_status(f"Saved {output_path.name} to {output_dir}")
-        QMessageBox.information(
-            self,
-            "Export complete",
-            f"Document saved to:\n{output_path}",
-        )
+        self._show_status("Sent document to printer.")
+
+    def _preview_last_export(self) -> None:
+        if self._last_export_path is None:
+            return
+        self._open_preview(self._last_export_path)

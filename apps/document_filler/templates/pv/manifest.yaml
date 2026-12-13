@@ -24,8 +24,8 @@ groups:
       - id: ucmr-ada-internet-tvrplus
         label: PROCES VERBAL UCMR-ADA internet — TVR Plus
         drive_source: PROCES VERBAL UCMR-ADA internet septembrie 2026 tvr.plus.doc
-        status: pending
-        notes: Sursă .doc pe Drive; necesită conversie manuală la .docx.
+        status: converted
+        notes: Sursă Drive `.doc`; conversie la `.docx` în `_sources/` (LibreOffice headless).
 
   ucmr_set:
     label: UCMR-ADA — trimestrial / set
@@ -34,7 +34,7 @@ groups:
       - id: ucmr-ada-trim-ii
         label: PROCES verbal TRIM II UCMR ADA
         drive_source: PROCES verbal TRIM II 2026 UCMR ADA.docx
-        status: inventory_only
+        status: converted
       - id: ucmr-ada-trim-iii-bmat
         label: PROCES verbal TRIM III UCMR ADA (+ BMAT)
         drive_source: PROCES verbal TRIM III 2026 UCMR ADA (+ BMAT).docx
@@ -42,7 +42,7 @@ groups:
       - id: ucmr-ada-trim-ii-bmat-diferenta
         label: Raportări TRIM II — diferență BMAT
         drive_source: PROCES verbal raportari TRIM II 2026_diferenta BMAT.docx
-        status: inventory_only
+        status: converted
 
   credidam_online:
     label: CREDIDAM — online
@@ -55,12 +55,12 @@ groups:
       - id: credidam-internet-cerbul
         label: Proces verbal CREDIDAM — internet (Cerbul)
         drive_source: Proces verbal CREDIDAM internet octombrie 2026 cerb.docx
-        status: inventory_only
+        status: converted
       - id: credidam-trim-iii
         label: PV trim III CREDIDAM
         drive_source: PV trim III 2026 CREDIDAM.docx
         subcategory: document_set
-        status: inventory_only
+        status: converted
 
   upfr:
     label: UPFR
@@ -69,16 +69,16 @@ groups:
       - id: upfr-comision-copie-privata-trim-iii
         label: PV Comision Copie Privată TRIM III
         drive_source: PV Comision Copie Privată TRIM III 2026 UPFR.docx
-        status: inventory_only
+        status: converted
       - id: upfr-fact-trim-iii
         label: PV fact trim III
         drive_source: PV fact trim III 2026 UPFR.docx
-        status: inventory_only
+        status: converted
       - id: upfr-internet
         label: PV Internet (lunar)
         drive_source: PV Internet SEPTEMBRIE 2026 UPFR.docx
         subcategory: document
-        status: inventory_only
+        status: converted
 
   dacin_sara:
     label: DACIN SARA
@@ -95,7 +95,8 @@ groups:
     templates:
       - id: mediaforest-lunar
         label: PV MEDIAFOREST — lunar
-        status: inventory_only
+        drive_source: PV MEDIAFOREST - OCTOMBRIE 2026.docx
+        status: converted
 
   copyro:
     label: COPYRO
@@ -103,7 +104,8 @@ groups:
     templates:
       - id: copyro-trim-iii
         label: PV trim III COPYRO
-        status: inventory_only
+        drive_source: PV trim III 2026 COPYRO.docx
+        status: converted
 
   unart:
     label: UNART
@@ -111,7 +113,8 @@ groups:
     templates:
       - id: unart-receptie-trim-iii
         label: PV UNART recepție TRIM III
-        status: inventory_only
+        drive_source: PV UNART RECEPTIE TRIM III 2026.docx
+        status: converted
 
   visarta:
     label: VISARTA

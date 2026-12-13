@@ -104,8 +104,8 @@ python scripts/analyze_pv_docx.py --convert \
 
 Analysis prints bold-run counts and flags ambiguous keys for review. Use `--json` for machine-readable proposals.
 
-## Status (first pass)
+## Status
 
-Three templates are converted under their `<template_id>/` folders. Remaining Drive files are listed in `manifest.yaml` with `status: inventory_only` until reviewed.
+Fourteen templates are converted under their `<template_id>/` folders. **DACIN SARA** and **VISARTA** entries remain `inventory_only` in `manifest.yaml` (deferred). Drive downloads live in `_sources/`; the UCMR TVR Plus template uses a LibreOffice conversion from `.doc` to `.docx` beside the original.
 
 Source folder on Drive: `04/documente munca/Templates PV` (folder id `1hDrjjtWRCWihf8_uAoFvqu0DvOarRonp`).

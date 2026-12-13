@@ -6,19 +6,18 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from document_filler.models import FieldDefinition, FieldSchema
-from document_filler.models import PvSerialConfig
+from document_filler.models import FieldDefinition, FieldSchema, PvSerialConfig
 from document_filler.services.context import (
     ValidationError,
     build_render_context,
     collect_settings_updates,
     initial_field_values,
 )
+from document_filler.services.filler import render_template
 from document_filler.services.manifest import load_pv_manifest
+from document_filler.services.manifest import load_pv_manifest as reload_manifest
 from document_filler.services.paths import pv_templates_root
 from document_filler.services.schema import load_field_schema
-from document_filler.services.filler import render_template
-from document_filler.services.manifest import load_pv_manifest as reload_manifest
 from document_filler.services.settings import (
     get_field_defaults,
     update_field_defaults,
@@ -31,11 +30,19 @@ class ManifestSchemaTests(unittest.TestCase):
         converted = [
             t for g in manifest.groups for t in g.templates if t.status == "converted"
         ]
-        self.assertEqual(len(converted), 3)
+        self.assertEqual(len(converted), 14)
         ids = {t.id for t in converted}
         self.assertIn("ucmr-ada-internet-cerbul-de-aur", ids)
         self.assertIn("credidam-cfpd-internet-tvrplus", ids)
         self.assertIn("ucmr-ada-trim-iii-bmat", ids)
+        self.assertIn("ucmr-ada-internet-tvrplus", ids)
+        inventory_only = [
+            t for g in manifest.groups for t in g.templates if t.status == "inventory_only"
+        ]
+        self.assertEqual(
+            {t.id for t in inventory_only},
+            {"dacin-sara-ds-receptie-trim-ii", "visarta-trim-iii"},
+        )
 
     def test_groups_with_converted_non_empty(self) -> None:
         manifest = load_pv_manifest()

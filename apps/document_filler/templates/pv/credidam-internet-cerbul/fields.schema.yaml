@@ -1,0 +1,68 @@
+template_id: credidam-internet-cerbul
+label: Proces verbal CREDIDAM — internet (Cerbul)
+category: PV
+fields:
+- key: numar_pv_serial
+  label: Număr PV
+  type: pv_serial
+  sample: 28411 din 24.11.2026
+  required: true
+  pv_serial:
+    context_key: numar_pv
+    date_field: data_convocare
+    pattern: '{serial} din {date}'
+- key: perioada_servicii
+  label: Perioada servicii
+  type: string
+  sample: Deciziei PDG nr. 276 din 11.11.2026
+  default_from_settings: true
+- key: data_convocare
+  label: Data convocării
+  type: date
+  sample: 24.11.2026
+  required: true
+- key: perioada_servicii_2
+  label: 01-31.10.2026
+  type: date_range
+  required: true
+  sample: 01-31.10.2026
+  date_range:
+    format: '{start}-{end}'
+    start_part: day
+    end_part: day_month_year
+- key: valoare_servicii
+  label: Valoare servicii (TVA inclus)
+  type: amount
+  sample: 12,10 lei
+- key: numar_factura_furnizor
+  label: Număr factură furnizor
+  type: string
+  sample: nr. CRD602045 din 04.11.2026
+- key: data_factura_furnizor
+  label: Data factură furnizor
+  type: date
+  sample: 04.11.2026
+- key: perioada_servicii_3
+  label: 01-31.10.2026
+  type: mirror
+  mirror:
+    source_key: perioada_servicii_2
+- key: perioada_servicii_4
+  label: 01-31.10.2026
+  type: mirror
+  mirror:
+    source_key: perioada_servicii_2
+- key: bold_octombrie_2026
+  label: Octombrie 2026
+  type: string
+  sample: Octombrie 2026
+  human_review: true
+  review_reason: heuristic_slug
+- key: referinta_sda_adresa
+  label: 28390/04.11.2026
+  type: string
+  sample: 28390/04.11.2026
+- key: referinta_sda_adresa_2
+  label: 28405/23.11.2026.
+  type: string
+  sample: 28405/23.11.2026.
