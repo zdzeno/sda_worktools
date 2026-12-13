@@ -4,8 +4,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from PySide6.QtCore import QDate
 from PySide6.QtWidgets import (
     QComboBox,
+    QDateEdit,
     QFileDialog,
     QFormLayout,
     QGroupBox,
@@ -22,20 +24,29 @@ from PySide6.QtWidgets import (
 
 from document_filler.models import FieldSchema, PvManifest, TemplateGroup, TemplateRef
 from document_filler.services.context import (
+    ValidationError,
     build_render_context,
     collect_settings_updates,
+    field_by_key,
     initial_field_values,
+    required_field_keys,
+    validate_field_values,
 )
 from document_filler.services.filler import render_template
 from document_filler.services.manifest import load_pv_manifest
 from document_filler.services.paths import default_output_dir, pv_templates_root
-from document_filler.services.schema import load_schema_for_template
+from document_filler.services.schema import date_range_subkeys, load_schema_for_template
 from document_filler.services.settings import (
     get_field_defaults,
     get_last_output_dir,
     set_last_output_dir,
     update_field_defaults,
 )
+from document_filler.services.validation import compose_pv_line, validate_ro_date
+
+
+WARNING_STYLE = "color: #c0392b; font-weight: 600;"
+INPUT_WARNING_STYLE = "border: 1px solid #c0392b;"
 
 
 class DocumentFillerWindow(QMainWindow):
@@ -51,7 +62,10 @@ class DocumentFillerWindow(QMainWindow):
         self._groups: list[TemplateGroup] = list(self._manifest.groups_with_converted())
         self._current_template: TemplateRef | None = None
         self._current_schema: FieldSchema | None = None
-        self._field_inputs: dict[str, QLineEdit] = {}
+        self._field_widgets: dict[str, QWidget] = {}
+        self._field_labels: dict[str, QLabel] = {}
+        self._pv_preview: QLabel | None = None
+        self._pv_preview_serial_key: str | None = None
 
         central = QWidget()
         self.setCentralWidget(central)
@@ -189,13 +203,47 @@ class DocumentFillerWindow(QMainWindow):
         self._build_field_form(schema, values)
         self._show_status(f"Loaded {len(schema.fields)} fields from {schema_path.name}.")
         self._update_export_state()
+        self._refresh_field_warnings()
 
     def _clear_fields(self) -> None:
         while self.fields_form.rowCount() > 0:
             self.fields_form.removeRow(0)
-        self._field_inputs.clear()
+        self._field_widgets.clear()
+        self._field_labels.clear()
+        self._pv_preview = None
+        self._pv_preview_serial_key = None
         self.fields_placeholder.setVisible(True)
         self.fields_scroll.setVisible(False)
+
+    def _make_date_edit(self, value: str) -> QDateEdit:
+        edit = QDateEdit()
+        edit.setCalendarPopup(True)
+        edit.setDisplayFormat("dd.MM.yyyy")
+        edit.setDate(self._parse_date_value(value))
+        edit.dateChanged.connect(self._on_any_field_changed)
+        return edit
+
+    @staticmethod
+    def _parse_date_value(value: str) -> QDate:
+        text = value.strip()
+        if text:
+            parts = text.split(".")
+            if len(parts) == 3:
+                try:
+                    day, month, year = int(parts[0]), int(parts[1]), int(parts[2])
+                    qd = QDate(year, month, day)
+                    if qd.isValid():
+                        return qd
+                except ValueError:
+                    pass
+        return QDate.currentDate()
+
+    @staticmethod
+    def _date_to_text(edit: QDateEdit) -> str:
+        qd = edit.date()
+        if not qd.isValid():
+            return ""
+        return f"{qd.day():02d}.{qd.month():02d}.{qd.year()}"
 
     def _build_field_form(self, schema: FieldSchema, values: dict[str, str]) -> None:
         self._clear_fields()
@@ -203,24 +251,154 @@ class DocumentFillerWindow(QMainWindow):
         self.fields_scroll.setVisible(True)
 
         for field in schema.fields:
-            edit = QLineEdit(values.get(field.key, ""))
-            if field.sample:
-                edit.setPlaceholderText(field.sample)
-            hint_parts: list[str] = []
-            if field.default_from_settings:
-                hint_parts.append("default from settings")
+            if field.type == "mirror":
+                continue
+
+            label = QLabel(field.label)
             if field.required:
-                hint_parts.append("required")
-            if hint_parts:
-                edit.setToolTip(", ".join(hint_parts))
-            self._field_inputs[field.key] = edit
-            label = field.label
-            if field.required:
-                label = f"{label} *"
-            self.fields_form.addRow(label, edit)
+                label.setText(f"{field.label} *")
+            self._field_labels[field.key] = label
+
+            if field.type == "date":
+                widget = self._make_date_edit(values.get(field.key, ""))
+                self._field_widgets[field.key] = widget
+                self.fields_form.addRow(label, widget)
+
+            elif field.type == "date_range":
+                start_key, end_key = date_range_subkeys(field.key)
+                row = QWidget()
+                row_layout = QHBoxLayout(row)
+                row_layout.setContentsMargins(0, 0, 0, 0)
+                start_edit = self._make_date_edit(values.get(start_key, ""))
+                end_edit = self._make_date_edit(values.get(end_key, ""))
+                row_layout.addWidget(QLabel("de la"))
+                row_layout.addWidget(start_edit)
+                row_layout.addWidget(QLabel("până la"))
+                row_layout.addWidget(end_edit)
+                self._field_widgets[start_key] = start_edit
+                self._field_widgets[end_key] = end_edit
+                self._field_labels[start_key] = label
+                self.fields_form.addRow(label, row)
+
+            elif field.type == "pv_serial":
+                container = QWidget()
+                col = QVBoxLayout(container)
+                col.setContentsMargins(0, 0, 0, 0)
+                serial_edit = QLineEdit(values.get(field.key, ""))
+                if field.sample and field.pv_serial:
+                    serial_edit.setPlaceholderText("ex. număr serial")
+                serial_edit.textChanged.connect(self._on_any_field_changed)
+                col.addWidget(serial_edit)
+                preview = QLabel("")
+                preview.setWordWrap(True)
+                preview.setStyleSheet("color: palette(mid);")
+                col.addWidget(preview)
+                self._field_widgets[field.key] = serial_edit
+                self._pv_preview = preview
+                self._pv_preview_serial_key = field.key
+                self.fields_form.addRow(label, container)
+
+            else:
+                edit = QLineEdit(values.get(field.key, ""))
+                if field.sample:
+                    edit.setPlaceholderText(field.sample)
+                hint_parts: list[str] = []
+                if field.default_from_settings:
+                    hint_parts.append("default from settings")
+                if field.required:
+                    hint_parts.append("required")
+                if field.type == "amount":
+                    hint_parts.append("sumă în lei")
+                if hint_parts:
+                    edit.setToolTip(", ".join(hint_parts))
+                edit.textChanged.connect(self._on_any_field_changed)
+                self._field_widgets[field.key] = edit
+                self.fields_form.addRow(label, edit)
+
+        self._update_pv_preview()
+
+    def _on_any_field_changed(self, *_args: object) -> None:
+        self._update_pv_preview()
+        self._refresh_field_warnings()
+
+    def _update_pv_preview(self) -> None:
+        if (
+            self._pv_preview is None
+            or self._current_schema is None
+            or self._pv_preview_serial_key is None
+        ):
+            return
+        field = field_by_key(self._current_schema, self._pv_preview_serial_key)
+        if field is None or not field.pv_serial:
+            return
+        serial_widget = self._field_widgets.get(field.key)
+        if not isinstance(serial_widget, QLineEdit):
+            return
+        serial = serial_widget.text().strip()
+        date_widget = self._field_widgets.get(field.pv_serial.date_field)
+        date_text = ""
+        if isinstance(date_widget, QDateEdit):
+            date_text = self._date_to_text(date_widget)
+        elif isinstance(date_widget, QLineEdit):
+            date_text = date_widget.text().strip()
+
+        if serial and date_text:
+            formatted, _ = validate_ro_date(date_text)
+            if formatted:
+                line = compose_pv_line(serial, formatted, field.pv_serial.pattern)
+                self._pv_preview.setText(f"În document: {line}")
+                return
+        self._pv_preview.setText(
+            "În document: numărul PV va include data convocării automat."
+        )
 
     def _collect_form_values(self) -> dict[str, str]:
-        return {key: edit.text() for key, edit in self._field_inputs.items()}
+        values: dict[str, str] = {}
+        for key, widget in self._field_widgets.items():
+            if isinstance(widget, QDateEdit):
+                values[key] = self._date_to_text(widget)
+            elif isinstance(widget, QLineEdit):
+                values[key] = widget.text()
+        return values
+
+    def _refresh_field_warnings(self) -> None:
+        schema = self._current_schema
+        if schema is None:
+            return
+        values = self._collect_form_values()
+        required = required_field_keys(schema)
+        issues = validate_field_values(schema, values, require_filled=True)
+        issue_keys = {issue.key for issue in issues}
+
+        for key, label in self._field_labels.items():
+            field = field_by_key(schema, key)
+            empty_required = key in required and self._widget_is_empty(key)
+            warn = empty_required or key in issue_keys
+            base = field.label if field else key
+            if field and field.required:
+                label.setText(f"{'⚠ ' if warn else ''}{base} *")
+            else:
+                label.setText(f"{'⚠ ' if warn else ''}{base}")
+            if warn:
+                label.setStyleSheet(WARNING_STYLE)
+            else:
+                label.setStyleSheet("")
+
+        for key, widget in self._field_widgets.items():
+            warn = key in issue_keys or (key in required and self._widget_is_empty(key))
+            style = INPUT_WARNING_STYLE if warn else ""
+            if isinstance(widget, QLineEdit):
+                widget.setStyleSheet(style)
+            elif isinstance(widget, QDateEdit):
+                widget.setStyleSheet(style)
+
+    def _widget_is_empty(self, key: str) -> bool:
+        widget = self._field_widgets.get(key)
+        if isinstance(widget, QLineEdit):
+            return not widget.text().strip()
+        if isinstance(widget, QDateEdit):
+            return False
+        return False
 
     def _update_export_state(self) -> None:
         enabled = self._current_template is not None and self._current_schema is not None
@@ -247,10 +425,11 @@ class DocumentFillerWindow(QMainWindow):
             return
 
         values = self._collect_form_values()
+        self._refresh_field_warnings()
         try:
             context = build_render_context(self._current_schema, values)
-        except ValueError as exc:
-            QMessageBox.warning(self, "Missing fields", str(exc))
+        except ValidationError as exc:
+            QMessageBox.warning(self, "Câmpuri incomplete", str(exc))
             return
 
         output_dir = self._pick_output_dir()

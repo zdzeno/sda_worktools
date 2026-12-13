@@ -7,7 +7,9 @@ import unittest
 from pathlib import Path
 
 from document_filler.models import FieldDefinition, FieldSchema
+from document_filler.models import PvSerialConfig
 from document_filler.services.context import (
+    ValidationError,
     build_render_context,
     collect_settings_updates,
     initial_field_values,
@@ -52,8 +54,10 @@ class ManifestSchemaTests(unittest.TestCase):
         self.assertEqual(schema.template_id, "ucmr-ada-internet-cerbul-de-aur")
         self.assertGreaterEqual(len(schema.fields), 8)
         keys = {f.key for f in schema.fields}
-        self.assertIn("numar_pv", keys)
+        self.assertIn("numar_pv_serial", keys)
         self.assertIn("data_convocare", keys)
+        numar = next(f for f in schema.fields if f.key == "numar_pv_serial")
+        self.assertEqual(numar.type, "pv_serial")
 
 
 class ContextTests(unittest.TestCase):
@@ -64,9 +68,20 @@ class ContextTests(unittest.TestCase):
             category="PV",
             fields=(
                 FieldDefinition(
-                    key="numar_pv",
+                    key="numar_pv_serial",
                     label="Număr PV",
-                    type="string",
+                    type="pv_serial",
+                    required=True,
+                    pv_serial=PvSerialConfig(
+                        context_key="numar_pv",
+                        date_field="data_convocare",
+                        pattern="Nr. {serial} din {date}",
+                    ),
+                ),
+                FieldDefinition(
+                    key="data_convocare",
+                    label="Data convocării",
+                    type="date",
                     required=True,
                 ),
                 FieldDefinition(
@@ -82,15 +97,25 @@ class ContextTests(unittest.TestCase):
         schema = self._sample_schema()
         values = initial_field_values(schema, {"contract_nr": "C-99"})
         self.assertEqual(values["contract_nr"], "C-99")
-        self.assertEqual(values["numar_pv"], "")
+        self.assertEqual(values["numar_pv_serial"], "")
 
     def test_build_context_strips_and_validates(self) -> None:
         schema = self._sample_schema()
-        with self.assertRaises(ValueError):
-            build_render_context(schema, {"numar_pv": "  ", "contract_nr": "x"})
+        with self.assertRaises(ValidationError):
+            build_render_context(
+                schema,
+                {"numar_pv_serial": "  ", "data_convocare": "23.10.2026", "contract_nr": "x"},
+            )
 
-        ctx = build_render_context(schema, {"numar_pv": " 28371 ", "contract_nr": "x"})
-        self.assertEqual(ctx["numar_pv"], "28371")
+        ctx = build_render_context(
+            schema,
+            {
+                "numar_pv_serial": " 28371 ",
+                "data_convocare": "23.10.2026",
+                "contract_nr": "x",
+            },
+        )
+        self.assertEqual(ctx["numar_pv"], "Nr. 28371 din 23.10.2026")
 
     def test_collect_settings_updates(self) -> None:
         schema = self._sample_schema()
@@ -115,7 +140,22 @@ class FillerTests(unittest.TestCase):
         assert template is not None
         schema_path = pv_templates_root() / template.id / "fields.schema.yaml"
         schema = load_field_schema(schema_path)
-        context = {field.key: field.sample or field.key for field in schema.fields}
+        values = {
+            "numar_pv_serial": "28371",
+            "data_convocare": "23.10.2026",
+            "perioada_servicii__start": "01.09.2026",
+            "perioada_servicii__end": "30.09.2026",
+        }
+        for field in schema.fields:
+            if field.type == "mirror" or field.key in values:
+                continue
+            if field.type == "date_range":
+                continue
+            if field.sample:
+                values[field.key] = field.sample
+            else:
+                values[field.key] = field.key
+        context = build_render_context(schema, values, require_filled=False)
 
         with tempfile.TemporaryDirectory() as tmp:
             out = render_template(

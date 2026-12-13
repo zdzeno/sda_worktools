@@ -6,7 +6,34 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
-FieldType = Literal["string"]
+FieldType = Literal["string", "date", "amount", "date_range", "pv_serial", "mirror"]
+
+
+@dataclass(frozen=True)
+class PvSerialConfig:
+    """Form collects serial only; docxtpl context uses context_key."""
+
+    context_key: str
+    date_field: str
+    pattern: str
+
+
+PeriodStartPart = Literal["day", "day_month", "day_month_dot", "full"]
+PeriodEndPart = Literal["day_month_year", "full"]
+
+
+@dataclass(frozen=True)
+class DateRangeConfig:
+    """Two date inputs composed into one context string."""
+
+    format: str
+    start_part: PeriodStartPart = "day_month"
+    end_part: PeriodEndPart = "day_month_year"
+
+
+@dataclass(frozen=True)
+class MirrorConfig:
+    source_key: str
 
 
 @dataclass(frozen=True)
@@ -19,6 +46,9 @@ class FieldDefinition:
     default_from_settings: bool = False
     human_review: bool = False
     review_reason: str | None = None
+    pv_serial: PvSerialConfig | None = None
+    date_range: DateRangeConfig | None = None
+    mirror: MirrorConfig | None = None
 
 
 @dataclass(frozen=True)
