@@ -58,7 +58,12 @@ class _ResponsibleForm(QDialog):
         layout.addRow(buttons)
 
     def _accept(self) -> None:
-        if not (self.prenume.text().strip() or self.nume.text().strip() or self.functie.text().strip()):
+        has_value = (
+            self.prenume.text().strip()
+            or self.nume.text().strip()
+            or self.functie.text().strip()
+        )
+        if not has_value:
             QMessageBox.warning(self, "Incomplete", "Enter at least prenume, nume, or funcție.")
             return
         self.accept()

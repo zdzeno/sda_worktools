@@ -22,9 +22,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from document_filler.responsibles_dialog import ResponsiblesDialog
-
 from document_filler.models import FieldSchema, PvManifest, TemplateGroup, TemplateRef
+from document_filler.responsibles_dialog import ResponsiblesDialog
 from document_filler.services.context import (
     build_render_context,
     collect_settings_updates,
@@ -36,11 +35,11 @@ from document_filler.services.paths import default_output_dir, pv_templates_root
 from document_filler.services.pdf_export import PdfConversionError, convert_docx_to_pdf
 from document_filler.services.preview import preview_export
 from document_filler.services.print_pdf import PrintCancelled, print_pdf_file
-from document_filler.services.schema import load_schema_for_template
 from document_filler.services.responsibles import (
     responsible_pick_mode,
     suggestion_values_for_mode,
 )
+from document_filler.services.schema import load_schema_for_template
 from document_filler.services.settings import (
     get_field_defaults,
     get_last_output_dir,
