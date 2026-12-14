@@ -1,12 +1,12 @@
 template_id: upfr-comision-copie-privata-trim-iii
-label: PV Comision Copie Privată TRIM III
+label: UPFR — comision copie privată
 category: PV
 fields:
 - key: numar_pv_serial
   label: Număr PV
   type: pv_serial
-  sample: 28403 din 20.11.2026
   required: true
+  sample: 28403 din 20.11.2026
   pv_serial:
     context_key: numar_pv
     date_field: data_convocare
@@ -14,53 +14,15 @@ fields:
 - key: data_convocare
   label: Data convocării
   type: date
-  required: true
   sample: 20.11.2026
-- key: numar_pv_2
-  label: nr. 276 din 11.11.2026
+  required: true
+- key: decizie_imputernicire
+  label: Decizie de împuternicire
   type: string
-  sample: nr. 276 din 11.11.2026
+  sample: PDG nr. 276 din 11.11.2026
+  default_from_settings: true
 - key: perioada_servicii
-  label: Perioada servicii
-  type: string
-  sample: 20.11.2026 pentru a proceda la recepţia cantitativă şi calitativă a serviciilor de furnizate
-    de UPFR, în perioada 01.07-30.09.2026
-- key: referinta_sda
-  label: 9257/27.04.2026
-  type: string
-  sample: 9257/27.04.2026
-- key: numar_pv_3
-  label: Nr. 22231 din 17.11.2026;
-  type: string
-  sample: Nr. 22231 din 17.11.2026;
-- key: bold_13_47
-  label: 13,47
-  type: amount
-  sample: 13,47
-  human_review: true
-  review_reason: heuristic_slug
-- key: referinta_sda_2
-  label: BCCOP202601344/17.11.2026
-  type: string
-  sample: BCCOP202601344/17.11.2026
-- key: fragment_bold
-  label: .
-  type: string
-  sample: .
-  human_review: true
-  review_reason: short_fragment
-- key: bold_22231
-  label: '22231'
-  type: amount
-  sample: '22231'
-  human_review: true
-  review_reason: heuristic_slug
-- key: data_factura_furnizor
-  label: Data factură furnizor
-  type: date
-  sample: 17.11.2026
-- key: perioada_servicii_2
-  label: 01.07-30.09.2026
+  label: Perioada raportată
   type: date_range
   required: true
   sample: 01.07-30.09.2026
@@ -68,53 +30,41 @@ fields:
     format: '{start}-{end}'
     start_part: day_month
     end_part: day_month_year
-- key: bold_74_21
-  label: 74,21
+    trimester_key: trimestru_an
+- key: hotarare_aga_upfr
+  label: Hotărâre AGA UPFR
+  type: string
+  sample: 9257/27.04.2026
+  default_from_settings: true
+- key: nota_compensare
+  label: Notă de compensare
+  type: string
+  sample: Nr. 22231 din 17.11.2026
+- key: numar_factura_furnizor
+  label: Număr / dată factură UPFR
+  type: string
+  sample: BCCOP202601344/17.11.2026
+- key: valoare_repartitie_bruta
+  label: Valoare remunerație / repartiție brută
   type: amount
   sample: 74,21
-  human_review: true
-  review_reason: heuristic_slug
-- key: bold_lei
-  label: lei
-  type: string
-  sample: lei
-  human_review: true
-  review_reason: heuristic_slug
-- key: valoare_servicii
-  label: Valoare servicii (TVA inclus)
+- key: valoare_comision_fara_tva
+  label: Comision fără TVA
   type: amount
-  sample: 11.13 lei
-- key: valoare_servicii_2
-  label: 2.34 lei,
+  sample: 11,13 lei
+- key: tva_comision
+  label: TVA comision
   type: amount
-  sample: 2.34 lei,
-- key: bold_13_47_2
-  label: 13,47
+  sample: 2,34 lei
+- key: valoare_comision_cu_tva
+  label: Comision cu TVA
   type: amount
   sample: 13,47
-  human_review: true
-  review_reason: heuristic_slug
-- key: bold_lei_2
-  label: lei,
-  type: string
-  sample: lei,
-  human_review: true
-  review_reason: heuristic_slug
-- key: bold_22231_2
-  label: '22231'
+- key: repartitie_neta
+  label: Repartiție netă (brută minus comision)
   type: amount
-  sample: '22231'
-  human_review: true
-  review_reason: heuristic_slug
-- key: data_incheiere_pv
-  label: Data încheierii PV
+  sample: 60,74
+- key: data_comunicare_repartitie
+  label: Data comunicării repartiției
   type: date
-  sample: 17.11.2026
-  human_review: true
-  review_reason: incheiere_date
-- key: data
-  label: 28.08.2026
-  type: string
   sample: 28.08.2026
-  human_review: true
-  review_reason: ambiguous_date

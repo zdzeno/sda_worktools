@@ -31,15 +31,25 @@ class PvSerialConfig:
 
 PeriodStartPart = Literal["day", "day_month", "day_month_dot", "full"]
 PeriodEndPart = Literal["day_month_year", "full"]
+MonthNameStyle = Literal["upper", "title"]
 
 
 @dataclass(frozen=True)
 class DateRangeConfig:
-    """Two date inputs composed into one context string."""
+    """Two date inputs composed into one context string.
+
+    Optional ``month_name_key`` writes a spelled Romanian month (from the
+    start date) so period + luna scrisă stay one concept. ``format`` of
+    ``{month_year}`` makes the field value itself that spelled month.
+    Optional ``trimester_key`` writes ``trimestrul I–IV YYYY`` from the start date.
+    """
 
     format: str
     start_part: PeriodStartPart = "day_month"
     end_part: PeriodEndPart = "day_month_year"
+    month_name_key: str | None = None
+    month_name_style: MonthNameStyle = "upper"
+    trimester_key: str | None = None
 
 
 @dataclass(frozen=True)

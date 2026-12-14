@@ -15,7 +15,9 @@ from document_filler.services.context import ValidationError, build_render_conte
 from document_filler.services.validation import (
     compose_period_from_dates,
     compose_pv_line,
+    format_month_year,
     format_ro_date,
+    format_trimester_year,
     parse_ro_date,
     split_pv_sample,
     validate_amount,
@@ -87,6 +89,23 @@ class PeriodTests(unittest.TestCase):
         )
         self.assertEqual(period, "01.09.-30.09.2026")
 
+    def test_month_year_format_and_helper(self) -> None:
+        self.assertEqual(format_month_year(date(2026, 9, 1), "upper"), "SEPTEMBRIE 2026")
+        self.assertEqual(format_month_year(date(2026, 10, 1), "title"), "Octombrie 2026")
+        period = compose_period_from_dates(
+            date(2026, 10, 1),
+            date(2026, 10, 31),
+            "{month_year}",
+            month_name_style="title",
+        )
+        self.assertEqual(period, "Octombrie 2026")
+
+    def test_trimester_year_helper(self) -> None:
+        self.assertEqual(format_trimester_year(date(2026, 7, 1)), "trimestrul III 2026")
+        self.assertEqual(format_trimester_year(date(2026, 4, 1)), "trimestrul II 2026")
+        self.assertEqual(format_trimester_year(date(2026, 1, 15)), "trimestrul I 2026")
+        self.assertEqual(format_trimester_year(date(2026, 12, 31)), "trimestrul IV 2026")
+
 
 class TypedContextTests(unittest.TestCase):
     def _cerbul_schema(self) -> FieldSchema:
@@ -143,6 +162,67 @@ class TypedContextTests(unittest.TestCase):
         schema = self._cerbul_schema()
         with self.assertRaises(ValidationError):
             build_render_context(schema, {"numar_pv_serial": "", "data_convocare": ""})
+
+    def test_date_range_emits_spelled_month(self) -> None:
+        schema = FieldSchema(
+            template_id="test",
+            label="Test",
+            category="PV",
+            fields=(
+                FieldDefinition(
+                    key="perioada_servicii",
+                    label="Perioada",
+                    type="date_range",
+                    required=True,
+                    date_range=DateRangeConfig(
+                        format="{start}-{end}",
+                        start_part="day",
+                        end_part="day_month_year",
+                        month_name_key="luna_an",
+                        month_name_style="upper",
+                    ),
+                ),
+            ),
+        )
+        ctx = build_render_context(
+            schema,
+            {
+                "perioada_servicii__start": "01.09.2026",
+                "perioada_servicii__end": "30.09.2026",
+            },
+        )
+        self.assertEqual(ctx["perioada_servicii"], "01-30.09.2026")
+        self.assertEqual(ctx["luna_an"], "SEPTEMBRIE 2026")
+
+    def test_date_range_emits_trimester(self) -> None:
+        schema = FieldSchema(
+            template_id="test",
+            label="Test",
+            category="PV",
+            fields=(
+                FieldDefinition(
+                    key="perioada_servicii",
+                    label="Perioada",
+                    type="date_range",
+                    required=True,
+                    date_range=DateRangeConfig(
+                        format="{start}-{end}",
+                        start_part="day_month",
+                        end_part="day_month_year",
+                        trimester_key="trimestru_an",
+                    ),
+                ),
+            ),
+        )
+        ctx = build_render_context(
+            schema,
+            {
+                "perioada_servicii__start": "01.07.2026",
+                "perioada_servicii__end": "30.09.2026",
+            },
+        )
+        self.assertEqual(ctx["perioada_servicii"], "01.07-30.09.2026")
+        self.assertEqual(ctx["trimestru_an"], "trimestrul III 2026")
 
 
 if __name__ == "__main__":

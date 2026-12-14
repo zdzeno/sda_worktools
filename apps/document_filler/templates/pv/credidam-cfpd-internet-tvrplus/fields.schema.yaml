@@ -1,5 +1,5 @@
 template_id: credidam-cfpd-internet-tvrplus
-label: Proces verbal CREDIDAM — CFPD (TVR Plus)
+label: CREDIDAM — CFPD (TVR / tvrplus.ro)
 category: PV
 fields:
 - key: numar_pv_serial
@@ -10,48 +10,45 @@ fields:
   pv_serial:
     context_key: numar_pv
     date_field: data_convocare
-    pattern: "{serial} din {date}"
+    pattern: '{serial} din {date}'
 - key: data_convocare
   label: Data convocării
   type: date
-  required: true
   sample: 23.10.2026
+  required: true
+- key: decizie_imputernicire
+  label: Decizie de împuternicire
+  type: string
+  sample: DGI nr. 216 din 09.09.2026
+  default_from_settings: true
 - key: perioada_servicii
-  label: Perioada servicii
+  label: Perioada raportată
   type: date_range
   required: true
   sample: 01-30.09.2026
   date_range:
-    format: "{start}-{end}"
+    format: '{start}-{end}'
     start_part: day
     end_part: day_month_year
+    month_name_key: luna_an
+    month_name_style: upper
 - key: valoare_servicii
-  label: Valoare servicii (TVA inclus)
+  label: Valoare (TVA inclus)
   type: amount
   sample: 526,35 lei
 - key: numar_factura_furnizor
-  label: Număr factură furnizor
+  label: Număr factură CREDIDAM
   type: string
-  sample: CRD599328 din 12.10.2026
+  sample: CRD599328
 - key: data_factura_furnizor
-  label: Data factură furnizor
+  label: Data facturii CREDIDAM
   type: date
   sample: 12.10.2026
-- key: perioada_servicii_2
-  label: Perioada servicii (în text)
-  type: mirror
-  mirror:
-    source_key: perioada_servicii
-- key: perioada_servicii_3
-  label: Perioada servicii (în text)
-  type: mirror
-  mirror:
-    source_key: perioada_servicii
-- key: referinta_sda_adresa
-  label: Referință adresă SDA
+- key: adresa_sda_raport_fonograme
+  label: Adresă SDA — raport comunicare publică fonograme de comerț
   type: string
   sample: 28349/12.10.2026
-- key: referinta_sda_adresa_2
-  label: Referință adresă SDA (2)
+- key: adresa_sda_playlisturi
+  label: Adresă SDA — playlisturi / situația operelor
   type: string
-  sample: 28359/22.10.2026.
+  sample: 28359/22.10.2026

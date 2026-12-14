@@ -1,12 +1,12 @@
 template_id: upfr-internet
-label: PV Internet (lunar)
+label: UPFR — internet
 category: PV
 fields:
 - key: numar_pv_serial
   label: Număr PV
   type: pv_serial
-  sample: 28373 din 23.10.2026
   required: true
+  sample: 28373 din 23.10.2026
   pv_serial:
     context_key: numar_pv
     date_field: data_convocare
@@ -14,25 +14,15 @@ fields:
 - key: data_convocare
   label: Data convocării
   type: date
-  required: true
   sample: 23.10.2026
+  required: true
+- key: decizie_imputernicire
+  label: Decizie de împuternicire
+  type: string
+  sample: DGI nr. 216 din 09.09.2026
+  default_from_settings: true
 - key: perioada_servicii
-  label: Perioada servicii
-  type: string
-  sample: 23.10.2026 pentru a proceda la recepţia cantitativă şi calitativă a serviciilor de furnizate
-    de UPFR, în perioada 01.09.-30.09.2026
-- key: bold_982_52
-  label: 982,52
-  type: amount
-  sample: 982,52
-  human_review: true
-  review_reason: heuristic_slug
-- key: referinta_sda
-  label: BCONL202600847/22.10.2026
-  type: string
-  sample: BCONL202600847/22.10.2026
-- key: perioada_servicii_2
-  label: 01.09.-30.09.2026
+  label: Perioada raportată
   type: date_range
   required: true
   sample: 01.09.-30.09.2026
@@ -40,7 +30,15 @@ fields:
     format: '{start}-{end}'
     start_part: day_month_dot
     end_part: day_month_year
-- key: referinta_raportare
-  label: 28360/22.10.2026
+- key: valoare_servicii
+  label: Valoare (TVA inclus)
+  type: amount
+  sample: 982,52
+- key: numar_factura_furnizor
+  label: Număr / dată factură UPFR
+  type: string
+  sample: BCONL202600847/22.10.2026
+- key: adresa_sda_playlisturi
+  label: Adresă SDA — playlisturi
   type: string
   sample: 28360/22.10.2026

@@ -89,6 +89,42 @@ def compose_period(start: str, end: str, pattern: str) -> str:
     return pattern.format(start=start.strip(), end=end.strip())
 
 
+RO_MONTHS = (
+    "",
+    "ianuarie",
+    "februarie",
+    "martie",
+    "aprilie",
+    "mai",
+    "iunie",
+    "iulie",
+    "august",
+    "septembrie",
+    "octombrie",
+    "noiembrie",
+    "decembrie",
+)
+
+
+def format_month_year(value: date, style: str = "upper") -> str:
+    """Spelled Romanian month + year (SEPTEMBRIE 2026 or Octombrie 2026)."""
+    name = RO_MONTHS[value.month]
+    if style == "title":
+        name = name.capitalize()
+    else:
+        name = name.upper()
+    return f"{name} {value.year}"
+
+
+_ROMAN_QUARTER = {1: "I", 2: "II", 3: "III", 4: "IV"}
+
+
+def format_trimester_year(value: date) -> str:
+    """Romanian quarter label from a date (trimestrul III 2026)."""
+    quarter = (value.month - 1) // 3 + 1
+    return f"trimestrul {_ROMAN_QUARTER[quarter]} {value.year}"
+
+
 def compose_period_from_dates(
     start: date,
     end: date,
@@ -96,7 +132,10 @@ def compose_period_from_dates(
     *,
     start_part: str = "day_month",
     end_part: str = "day_month_year",
+    month_name_style: str = "upper",
 ) -> str:
+    if pattern == "{month_year}":
+        return format_month_year(start, month_name_style)
     return compose_period(
         format_period_start(start, start_part),
         format_period_end(end, end_part),

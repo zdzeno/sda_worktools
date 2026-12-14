@@ -1,5 +1,5 @@
 template_id: ucmr-ada-internet-cerbul-de-aur
-label: PROCES VERBAL UCMR-ADA internet — Cerbul de Aur
+label: UCMR-ADA — internet (Cerbul de Aur)
 category: PV
 fields:
 - key: numar_pv_serial
@@ -10,39 +10,39 @@ fields:
   pv_serial:
     context_key: numar_pv
     date_field: data_convocare
-    pattern: "Nr. {serial} din {date}"
+    pattern: Nr. {serial} din {date}
 - key: data_convocare
   label: Data convocării
   type: date
-  required: true
   sample: 23.10.2026
+  required: true
+- key: decizie_imputernicire
+  label: Decizie de împuternicire
+  type: string
+  sample: PDG nr. 216 din 09.09.2026
+  default_from_settings: true
 - key: perioada_servicii
-  label: Perioada servicii
+  label: Perioada raportată
   type: date_range
   required: true
   sample: 01.09.-30.09.2026
   date_range:
-    format: "{start}-{end}"
+    format: '{start}-{end}'
     start_part: day_month_dot
     end_part: day_month_year
 - key: valoare_servicii
-  label: Valoare servicii (TVA inclus)
+  label: Valoare (TVA inclus)
   type: amount
   sample: 36,30 lei
 - key: numar_factura_furnizor
-  label: Număr factură furnizor
+  label: Număr factură UCMR-ADA
   type: string
   sample: 2025UCM-11699
 - key: data_factura_furnizor
-  label: Data factură furnizor
+  label: Data facturii UCMR-ADA
   type: date
   sample: 21.10.2026
-- key: perioada_servicii_2
-  label: Perioada servicii (în text)
-  type: mirror
-  mirror:
-    source_key: perioada_servicii
-- key: referinta_raportare
-  label: Referință raportare
+- key: adresa_sda_playlisturi
+  label: Adresă SDA — playlisturi (Cerbul de Aur)
   type: string
   sample: 28346/12.10.2026

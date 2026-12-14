@@ -1,75 +1,64 @@
 template_id: upfr-fact-trim-iii
-label: PV fact trim III
+label: UPFR — factură
 category: PV
 fields:
-- key: bold_sda_28378_din_29_10_2026
-  label: SDA 28378 din 29.10.2026
-  type: string
-  sample: SDA 28378 din 29.10.2026
-  human_review: true
-  review_reason: heuristic_slug
+- key: numar_pv_serial
+  label: Număr PV
+  type: pv_serial
+  required: true
+  sample: Nr. SDA 28378 din 29.10.2026
+  pv_serial:
+    context_key: numar_pv
+    date_field: data_convocare
+    pattern: Nr. SDA {serial} din {date}
 - key: data_convocare
   label: Data convocării
   type: date
-  sample: 29.07.2026
+  sample: 29.10.2026
   required: true
-- key: valoare_servicii
-  label: Valoare servicii (TVA inclus)
-  type: amount
-  sample: 150.807,83
-- key: bold_bcrtv202601076
-  label: BCRTV202601076
+- key: decizie_imputernicire
+  label: Decizie DGI (împuternicire)
   type: string
-  sample: BCRTV202601076
-  human_review: true
-  review_reason: heuristic_slug
-- key: data_factura_furnizor
-  label: Data factură furnizor
-  type: date
-  sample: 27.10.2026
+  sample: DGI nr. 216 din 09.09.2026
+  default_from_settings: true
 - key: perioada_servicii
-  label: Perioada servicii
+  label: Perioada trimestrului
   type: date_range
-  sample: 01.07-30.09.2026
   required: true
+  sample: 01.07-30.09.2026
   date_range:
     format: '{start}-{end}'
     start_part: day_month
     end_part: day_month_year
+- key: valoare_servicii
+  label: Valoare servicii (TVA inclus)
+  type: amount
+  sample: 150.807,83
+- key: numar_factura_furnizor
+  label: Număr factură UPFR
+  type: string
+  sample: BCRTV202601076
+- key: data_factura_furnizor
+  label: Data facturii UPFR
+  type: date
+  sample: 27.10.2026
 - key: referinta_raportare
-  label: 28282/19.08.2026
+  label: Adresă SDA — playlist luna 1
   type: string
   sample: 28282/19.08.2026
 - key: referinta_raportare_2
-  label: 28329/18.09.2026
+  label: Adresă SDA — playlist luna 2
   type: string
   sample: 28329/18.09.2026
 - key: referinta_raportare_3
-  label: 28360/22.10.2026
+  label: Adresă SDA — playlist luna 3
   type: string
   sample: 28360/22.10.2026
 - key: referinta_de_calcul
-  label: 46889/20.10.2026
+  label: Adresă DE — situație financiară economică
   type: string
   sample: 46889/20.10.2026
-- key: referinta_de_calcul_2
-  label: 28366/23.10.2026
+- key: referinta_sda_pondere
+  label: Adresă SDA — raport pondere și remunerație
   type: string
   sample: 28366/23.10.2026
-- key: perioada_servicii_2
-  label: 01.07-30.09.2026
-  type: mirror
-  mirror:
-    source_key: perioada_servicii
-- key: referinta_raportare_4
-  label: 28282/19.08.2026
-  type: string
-  sample: 28282/19.08.2026
-- key: referinta_raportare_5
-  label: 28329/18.09.2026
-  type: string
-  sample: 28329/18.09.2026
-- key: referinta_raportare_6
-  label: 28360/22.10.2026
-  type: string
-  sample: 28360/22.10.2026

@@ -77,10 +77,18 @@ def _infer_date_range_from_sample(sample: str) -> DateRangeConfig | None:
 def _load_date_range(entry: dict) -> DateRangeConfig | None:
     block = entry.get("date_range")
     if isinstance(block, dict) and "format" in block:
+        month_key = block.get("month_name_key")
+        trimester_key = block.get("trimester_key")
+        style = str(block.get("month_name_style", "upper")).strip().lower()
+        if style not in ("upper", "title"):
+            style = "upper"
         return DateRangeConfig(
             format=str(block["format"]),
             start_part=str(block.get("start_part", "day_month")),  # type: ignore[arg-type]
             end_part=str(block.get("end_part", "day_month_year")),  # type: ignore[arg-type]
+            month_name_key=str(month_key) if month_key else None,
+            month_name_style=style,  # type: ignore[arg-type]
+            trimester_key=str(trimester_key) if trimester_key else None,
         )
     if entry.get("type") == "date_range":
         sample = entry.get("sample")

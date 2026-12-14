@@ -1,0 +1,56 @@
+template_id: visarta-trim-iii
+label: VISARTA
+category: PV
+fields:
+- key: numar_pv_serial
+  label: Număr PV
+  type: pv_serial
+  required: true
+  sample: Nr. 28382 din 30.10.2026
+  pv_serial:
+    context_key: numar_pv
+    date_field: data_convocare
+    pattern: Nr. {serial} din {date}
+- key: data_convocare
+  label: Data convocării
+  type: date
+  sample: 30.10.2026
+  required: true
+- key: decizie_imputernicire
+  label: Decizie de împuternicire
+  type: string
+  sample: DGI nr. 216 din 09.09.2026
+  default_from_settings: true
+- key: perioada_servicii
+  label: Perioada trimestrului
+  type: date_range
+  required: true
+  sample: 01.07-30.09.2026
+  date_range:
+    format: '{start}-{end}'
+    start_part: day_month
+    end_part: day_month_year
+- key: valoare_servicii
+  label: Valoare servicii (TVA inclus)
+  type: amount
+  sample: 45,65
+- key: numar_factura_furnizor
+  label: Număr factură VISARTA
+  type: string
+  sample: VI 3481
+- key: data_factura_furnizor
+  label: Data facturii VISARTA
+  type: date
+  sample: 28.10.2026
+- key: referinta_sda_playlist
+  label: Adresă SDA — playlist
+  type: string
+  sample: 28358/21.10.2026
+- key: referinta_de_calcul
+  label: Adresă DE (Direcția Economică)
+  type: string
+  sample: 46889/20.10.2026
+- key: referinta_sda_pondere
+  label: Adresă SDA — remunerații / ponderi
+  type: string
+  sample: 28368/23.10.2026
