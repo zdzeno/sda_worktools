@@ -169,7 +169,7 @@ Adjust `version` to match. If launches fail with errors about a missing base int
 
 ### Prefer `.cmd` on the office PC
 
-PowerShell **ExecutionPolicy Restricted** blocks `.ps1` scripts. Use the cmd launcher (double-click in Explorer, or run from `cmd.exe`). It locates the venv at `%~dp0..\.venv\Scripts\python.exe` (repo-root `.venv`, not `scripts\.venv`).
+PowerShell **ExecutionPolicy Restricted** blocks `.ps1` scripts. Use the cmd launcher (double-click in Explorer, or run from `cmd.exe`). It locates the venv at `%~dp0..\.venv\Scripts\python.exe` (repo-root `.venv`, not `scripts\.venv`) and runs `-m document_filler.main`. After ExecutionPolicy blocks `.ps1`, you can also drop a desktop shortcut to `scripts\run-document-filler.cmd`.
 
 ```cmd
 cd /d "E:\Work\sda_worktools"
@@ -186,7 +186,7 @@ You can also invoke Python yourself. In PowerShell, `.\` is required before rela
 
 ```powershell
 cd "E:\Work\sda_worktools"
-.\.venv\Scripts\python.exe -c "from document_filler.main import run; run()"
+.\.venv\Scripts\python.exe -m document_filler.main
 ```
 
 **PowerShell helper** (only if ExecutionPolicy allows local scripts; otherwise it is blocked):

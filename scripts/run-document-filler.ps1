@@ -15,4 +15,4 @@ if (-not (Test-Path -LiteralPath $Python)) {
 }
 
 Set-Location -LiteralPath $RepoRoot
-& $Python -c "from document_filler.main import run; run()"
+& $Python -m document_filler.main

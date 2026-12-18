@@ -17,4 +17,4 @@ if not exist "%PYTHON%" (
 )
 
 cd /d "%REPO_ROOT%"
-"%PYTHON%" -c "from document_filler.main import run; run()"
+"%PYTHON%" -m document_filler.main

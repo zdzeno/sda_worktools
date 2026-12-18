@@ -76,6 +76,11 @@ class CmdLauncherSourceTests(unittest.TestCase):
             msg="launcher must locate repo root as parent of scripts\\",
         )
 
+    def test_launches_module_not_poetry(self) -> None:
+        self.assertIn('"%PYTHON%" -m document_filler.main', self.text)
+        self.assertNotIn("poetry run", self.text.lower())
+        self.assertNotIn("D:\\Zeno", self.text)
+
 
 class Ps1LauncherSourceTests(unittest.TestCase):
     def setUp(self) -> None:
@@ -88,3 +93,5 @@ class Ps1LauncherSourceTests(unittest.TestCase):
             r"Join-Path\s+\$RepoRoot\s+['\"]\.venv\\Scripts\\python\.exe['\"]",
         )
         self.assertNotRegex(self.text, r"Join-Path\s+\$PSScriptRoot\s+['\"]\.venv")
+        self.assertIn("-m document_filler.main", self.text)
+        self.assertNotIn("D:\\Zeno", self.text)
