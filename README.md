@@ -100,7 +100,7 @@ Additional templates and packaging for frozen office PCs remain on the roadmap.
 
 ### Office PC (USB, no admin, pip blocked)
 
-If you run from a **corporate Windows** machine without admin rights and **cannot reach PyPI**, prepare the repo and an in-project `.venv` at home, copy the whole folder to a USB stick, then fix editable-install paths on the office PC and launch without pip. Step-by-step instructions (including PowerShell quoting and `scripts/run-document-filler.ps1`): **[docs/dev/offline-usb-windows.md](docs/dev/offline-usb-windows.md)**.
+If you run from a **corporate Windows** machine without admin rights and **cannot reach PyPI**, prepare the repo and an in-project `.venv` at home, copy the whole folder to a USB stick, then fix editable-install paths on the office PC and launch without pip. Prefer `scripts\run-document-filler.cmd` on office PCs (PowerShell ExecutionPolicy often blocks `.ps1`). Step-by-step: **[docs/dev/offline-usb-windows.md](docs/dev/offline-usb-windows.md)**.
 
 ## Agent / Cursor engineering skills
 

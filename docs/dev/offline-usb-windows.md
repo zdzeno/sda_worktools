@@ -2,7 +2,9 @@
 
 Copy **sda_worktools** from a machine where you can install dependencies to a USB drive, then run **SDA Document Filler** on a **corporate Windows PC** that has Python on PATH but **blocks pip/PyPI** and does not grant admin rights.
 
-Paths in examples use quotes so folders with spaces or `&` work in PowerShell and `cmd`.
+**Office launch:** use `scripts\run-document-filler.cmd`. Many office PCs set PowerShell **ExecutionPolicy Restricted** (and you cannot change it without admin), so `.\scripts\run-document-filler.ps1` is **blocked**. That is expected.
+
+Paths in examples use quotes so folders with spaces or `&` work in PowerShell and `cmd`. Drive and folder **casing may differ** between machines or Explorer vs what you type (`D:\Zeno Hard\Software` vs `D:\Zeno HaRD\SOFTWARE`); the launchers resolve Python from their own directory and Windows path checks are case-insensitive.
 
 ## Overview
 
@@ -53,7 +55,7 @@ For **PDF export on Windows**, also install the optional `pdf` group at home (`p
 ### 1.3 Smoke test (no GUI window required)
 
 ```powershell
-.\.venv\Scripts\python.exe -c "from document_filler.gui import DocumentFillerWindow; from document_filler.main import main; print('smoke ok')"
+.\.venv\Scripts\python.exe -c "from lxml import etree; from document_filler.gui import DocumentFillerWindow; from document_filler.main import main; print('smoke ok', etree.LXML_VERSION)"
 ```
 
 Optional: open the desktop window once to confirm Qt works:
@@ -75,8 +77,9 @@ poetry run document-filler
 1. Safely close any terminals using the venv.
 2. Copy the **whole** `sda_worktools` folder to the USB drive, including:
    - `.venv` (hidden; enable “Show hidden items” in Explorer if needed)
+   - native files under `.venv\Lib\site-packages\lxml\*.pyd` (see [lxml native wheels](#lxml-native-wheels-must-be-intact))
    - `apps/`, `poetry.lock`, `pyproject.toml`, `scripts/`, templates under `apps/document_filler/templates/`, etc.
-3. Use a folder name without awkward characters if you can (e.g. `sda_worktools`). If the path contains spaces or `&`, always quote it in commands (see below).
+3. Use a folder name without awkward characters if you can (e.g. `sda_worktools`). If the path contains spaces or `&`, always quote it in commands (see below). Do not re-type a different spelling or casing of an existing folder unless you intend a new path; the launchers themselves tolerate casing differences.
 
 Example USB layout:
 
@@ -92,6 +95,26 @@ E:\sda_worktools\
 │   └── run-document-filler.cmd
 └── ...
 ```
+
+### lxml native wheels must be intact
+
+Do **not** vendor or reinstall `lxml` on the office PC (no pip). `docxtpl` / `python-docx` import `lxml.etree`, which is a compiled Windows extension (`*.pyd`). A USB copy that skips hidden files, “empty” folders, or binary extensions can leave Python and the app importable while `lxml` is broken:
+
+```text
+ImportError: cannot import name 'etree' from 'lxml'
+```
+
+That can happen even when `.\.venv\Scripts\python.exe -m document_filler.main` finds the interpreter.
+
+**Repair at home** (pip allowed), then recopy the **full** `.venv`:
+
+```powershell
+cd "C:\Dev\sda_worktools"
+.\.venv\Scripts\python.exe -m pip install --force-reinstall lxml
+.\.venv\Scripts\python.exe -c "from lxml import etree; print('lxml ok', etree.LXML_VERSION)"
+```
+
+On the USB, confirm `.venv\Lib\site-packages\lxml\` contains the `*.pyd` files (for example `etree.*.pyd`) before taking the stick to the office. Copying only `Scripts\python.exe` or a partial `site-packages` is not enough.
 
 ---
 
@@ -144,23 +167,32 @@ Adjust `version` to match. If launches fail with errors about a missing base int
 
 ## 4. Launch Document Filler
 
-Always prefer the venv’s Python explicitly. In PowerShell, `.\` is required before relative paths:
+### Prefer `.cmd` on the office PC
 
-```powershell
-cd "E:\Work\sda_worktools"
-.\.venv\Scripts\python.exe -c "from document_filler.main import run; run()"
+PowerShell **ExecutionPolicy Restricted** blocks `.ps1` scripts. Use the cmd launcher (double-click in Explorer, or run from `cmd.exe`). It locates the venv at `%~dp0..\.venv\Scripts\python.exe` (repo-root `.venv`, not `scripts\.venv`) and runs `-m document_filler.main`. After ExecutionPolicy blocks `.ps1`, you can also drop a desktop shortcut to `scripts\run-document-filler.cmd`.
+
+```cmd
+cd /d "E:\Work\sda_worktools"
+scripts\run-document-filler.cmd
 ```
 
-**Helpers (repo-relative paths):**
-
-```powershell
-.\scripts\run-document-filler.ps1
-```
-
-Or double-click / run from `cmd`:
+Or:
 
 ```cmd
 "E:\Work\sda_worktools\scripts\run-document-filler.cmd"
+```
+
+You can also invoke Python yourself. In PowerShell, `.\` is required before relative paths:
+
+```powershell
+cd "E:\Work\sda_worktools"
+.\.venv\Scripts\python.exe -m document_filler.main
+```
+
+**PowerShell helper** (only if ExecutionPolicy allows local scripts; otherwise it is blocked):
+
+```powershell
+.\scripts\run-document-filler.ps1
 ```
 
 ### Entry points that work
@@ -194,9 +226,12 @@ Right:
 
 | Symptom | Likely cause | What to try |
 |---------|----------------|-------------|
+| `.ps1` blocked / “running scripts is disabled” | ExecutionPolicy Restricted | Expected; use `scripts\run-document-filler.cmd` |
+| `Virtualenv Python not found: ...\scripts\...venv\...` | Old `.cmd` joined `..` and `.venv` without a backslash | Update launchers; path must be `%~dp0..\.venv\Scripts\python.exe` |
 | `ModuleNotFoundError: document_filler` | Stale `.pth` path | Section 3.2 |
 | Error referencing old `C:\...` path | Same | Edit `.pth` to USB `apps\document_filler` |
 | `No Python at '...'` in venv | Wrong `home` in `pyvenv.cfg` | Section 3.3 |
+| `ImportError: cannot import name 'etree' from 'lxml'` | USB copy missing `lxml\*.pyd` | At home: `pip install --force-reinstall lxml`, then recopy the **full** `.venv` including `Lib\site-packages\lxml\*.pyd`. Do not pip-install on the office PC. |
 | Qt/platform plugin errors | Missing VC runtime or GPU policy | IT may need to allow bundled DLLs; long-term use frozen binary (see project context) |
 | pip/timeouts on office PC | Firewall | Expected; do not use pip on office PC |
 
