@@ -4,35 +4,34 @@ Category **PV** (Proces Verbal) — inventory from Google Drive folder **Templat
 
 ## Converted in repo (docxtpl + schema)
 
-| Template id | Romanian title (from file) | Sub-category | Unique keys | Review flags |
-|-------------|-------------------------------|--------------|-------------|----------------|
-| `copyro-trim-iii` | PV trim III COPYRO | document_set | 14 | 4 |
-| `credidam-cfpd-internet-tvrplus` | Proces verbal CREDIDAM CFPD septembrie (TVR Plus) | document | 10 | 0 |
-| `credidam-internet-cerbul` | Proces verbal CREDIDAM — internet (Cerbul) | document | 12 | 1 |
-| `credidam-trim-iii` | PV trim III CREDIDAM | document_set | 18 | 3 |
-| `mediaforest-lunar` | PV MEDIAFOREST — lunar | document | 24 | 19 |
-| `ucmr-ada-internet-cerbul-de-aur` | PROCES VERBAL UCMR-ADA internet — Cerbul de Aur | document | 8 | 0 |
-| `ucmr-ada-internet-tvrplus` | PROCES VERBAL UCMR-ADA internet — TVR Plus | document | 8 | 0 |
-| `ucmr-ada-trim-ii` | PROCES verbal TRIM II UCMR ADA | document_set | 18 | 0 |
-| `ucmr-ada-trim-ii-bmat-diferenta` | Raportări TRIM II — diferență BMAT | document_set | 46 | 12 |
-| `ucmr-ada-trim-iii-bmat` | PROCES verbal TRIM III UCMR ADA (+ BMAT) | document_set | 30 | 0 |
-| `unart-receptie-trim-iii` | PV UNART recepție TRIM III | document_set | 12 | 3 |
-| `upfr-comision-copie-privata-trim-iii` | PV Comision Copie Privată TRIM III | document_set | 20 | 10 |
-| `upfr-fact-trim-iii` | PV fact trim III | document_set | 15 | 2 |
-| `upfr-internet` | PV Internet (lunar) | document | 6 | 1 |
+| Template id | Picker label | Sub-category |
+|-------------|----------------|--------------|
+| `copyro-trim-iii` | COPYRO | document_set |
+| `credidam-cfpd-internet-tvrplus` | CREDIDAM — CFPD (TVR / tvrplus.ro) | document |
+| `credidam-internet-cerbul` | CREDIDAM — internet (Cerbul de Aur) | document |
+| `credidam-trim-iii` | CREDIDAM | document_set |
+| `dacin-sara-ds-receptie-trim-ii` | DACIN-SARA | document_set |
+| `mediaforest-lunar` | Mediaforest — lunar | document |
+| `ucmr-ada-internet-cerbul-de-aur` | UCMR-ADA — internet (Cerbul de Aur) | document |
+| `ucmr-ada-internet-tvrplus` | UCMR-ADA — internet (TVR Plus) | document |
+| `ucmr-ada-trim-ii` | UCMR-ADA — simplu | document_set |
+| `ucmr-ada-trim-ii-bmat-diferenta` | UCMR-ADA — doar BMAT (diferență) | document_set |
+| `ucmr-ada-trim-iii-bmat` | UCMR-ADA — + BMAT | document_set |
+| `unart-receptie-trim-iii` | UNART | document_set |
+| `upfr-comision-copie-privata-trim-iii` | UPFR — comision copie privată | document_set |
+| `upfr-fact-trim-iii` | UPFR — factură | document_set |
+| `upfr-internet` | UPFR — internet | document |
+| `visarta-trim-iii` | VISARTA | document_set |
 
 Sidecar schemas live beside each template: `fields.schema.yaml`. Entries with `human_review: true` need Zeno's pass on **field keys** (not only labels). Settings-backed defaults are marked `default_from_settings: true` when the analyzer sees contract/licență/PDG context (may include false positives — trim in review).
 
 **TVR Plus (UCMR online):** Drive ships `tvr.plus.doc`; repo keeps the original under `_sources/` and a LibreOffice-derived `.docx` used for conversion.
 
-## Drive inventory not yet converted
+## Drive inventory
 
-Deferred groups (**DACIN SARA**, **VISARTA**) per catalog rules — remain `inventory_only` in `manifest.yaml`:
+**VISARTA** and **COPYRO** use three addresses in order: playlist SDA, DE (Direcția Economică), remunerații/ponderi. Drive file: `PV trim III 2026 VISARTA`. **DACIN-SARA** is the same playlist pattern plus a fourth SDA present in the Word. Sources: `_sources/pv-trim-iii-2026-visarta.docx`, `_sources/pv-ds-receptie-trim-ii-2026.docx`.
 
-| Group | File name | Notes |
-|-------|-----------|--------|
-| DACIN SARA | PV DS receptie trim II 2026.docx | document_set |
-| VISARTA | PV trim III 2026.docx | document_set |
+**UPFR comision copie privată** is its own picker group (not radiodifuziuni): notă de compensare plus brut / comision fără TVA / TVA / comision cu TVA / net.
 
 ## Field patterns (observed)
 

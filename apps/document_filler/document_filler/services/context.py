@@ -8,6 +8,8 @@ from document_filler.services.validation import (
     FieldIssue,
     compose_period_from_dates,
     compose_pv_line,
+    format_month_year,
+    format_trimester_year,
     parse_ro_date,
     validate_amount,
     validate_ro_date,
@@ -199,17 +201,33 @@ def build_render_context(
                 start_fmt, _ = validate_ro_date(start_raw)
                 end_fmt, _ = validate_ro_date(end_raw)
                 if start_fmt and end_fmt:
+                    start_date = parse_ro_date(start_fmt)
                     context[field.key] = compose_period_from_dates(
-                        parse_ro_date(start_fmt),
+                        start_date,
                         parse_ro_date(end_fmt),
                         cfg.format,
                         start_part=cfg.start_part,
                         end_part=cfg.end_part,
+                        month_name_style=cfg.month_name_style,
                     )
+                    if cfg.month_name_key:
+                        context[cfg.month_name_key] = format_month_year(
+                            start_date, cfg.month_name_style
+                        )
+                    if cfg.trimester_key:
+                        context[cfg.trimester_key] = format_trimester_year(start_date)
                 else:
                     context[field.key] = ""
+                    if cfg and cfg.month_name_key:
+                        context[cfg.month_name_key] = ""
+                    if cfg and cfg.trimester_key:
+                        context[cfg.trimester_key] = ""
             else:
                 context[field.key] = ""
+                if cfg and cfg.month_name_key:
+                    context[cfg.month_name_key] = ""
+                if cfg and cfg.trimester_key:
+                    context[cfg.trimester_key] = ""
 
         elif field.type == "pv_serial":
             cfg = field.pv_serial

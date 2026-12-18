@@ -1,0 +1,60 @@
+template_id: dacin-sara-ds-receptie-trim-ii
+label: DACIN-SARA
+category: PV
+fields:
+- key: numar_pv_serial
+  label: Număr PV
+  type: pv_serial
+  required: true
+  sample: Nr. 28320 din 15.09.2026
+  pv_serial:
+    context_key: numar_pv
+    date_field: data_convocare
+    pattern: Nr. {serial} din {date}
+- key: data_convocare
+  label: Data convocării
+  type: date
+  sample: 15.09.2026
+  required: true
+- key: decizie_imputernicire
+  label: Decizie de împuternicire
+  type: string
+  sample: DGI nr. 216 din 09.09.2026
+  default_from_settings: true
+- key: perioada_servicii
+  label: Perioada trimestrului
+  type: date_range
+  required: true
+  sample: 01.04-30.06.2026
+  date_range:
+    format: '{start}-{end}'
+    start_part: day_month
+    end_part: day_month_year
+- key: valoare_servicii
+  label: Valoare servicii (TVA inclus)
+  type: amount
+  sample: 3.043,89
+- key: numar_factura_furnizor
+  label: Număr factură DACIN-SARA
+  type: string
+  sample: DS-2026 4022
+- key: data_factura_furnizor
+  label: Data facturii DACIN-SARA
+  type: date
+  sample: 10.09.2026
+- key: referinta_sda_playlist
+  label: Adresă SDA — playlist
+  type: string
+  sample: 28313/03.09.2026
+- key: referinta_de_calcul
+  label: Adresă DE — situație financiară / baza de calcul
+  type: string
+  sample: 44026/20.07.2026
+- key: referinta_sda_pondere
+  label: Adresă SDA — raport pondere și remunerație
+  type: string
+  sample: 28292/25.08.2026
+- key: referinta_sda_suplimentara
+  label: Adresă SDA — suplimentară
+  type: string
+  sample: 28314/03.09.2026

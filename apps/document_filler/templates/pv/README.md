@@ -32,7 +32,7 @@ The GUI reads `type` on each field. Typed fields are validated before export; re
 | `string` (default) | Free text (`QLineEdit`). |
 | `date` | Date picker; values in context are **DD.MM.YYYY** for docxtpl. |
 | `amount` | Monetary text (lei): thousands `.`, decimals `,`, optional ` lei` suffix. |
-| `date_range` | Two date pickers (început / sfârșit). Composed with `date_range.format` and optional `start_part` / `end_part` (see below). |
+| `date_range` | Two date pickers (început / sfârșit). Composed with `date_range.format` and optional `start_part` / `end_part` (see below). `month_name_key` also writes a spelled Romanian month from the start date. `trimester_key` writes `trimestrul I–IV YYYY`. Format `{month_year}` makes the field value itself that month name. Templates stay period-agnostic: the user fills the range each time. |
 | `pv_serial` | User enters **only the serial**; `pv_serial.pattern` + `data_convocare` fill `pv_serial.context_key` (usually `numar_pv`, e.g. `Nr. 28371 din 23.10.2026`). |
 | `mirror` | No input; copies `mirror.source_key` from context (duplicate placeholders in Word). |
 
@@ -106,6 +106,6 @@ Analysis prints bold-run counts and flags ambiguous keys for review. Use `--json
 
 ## Status
 
-Fourteen templates are converted under their `<template_id>/` folders. **DACIN SARA** and **VISARTA** entries remain `inventory_only` in `manifest.yaml` (deferred). Drive downloads live in `_sources/`; the UCMR TVR Plus template uses a LibreOffice conversion from `.doc` to `.docx` beside the original.
+Sixteen templates are converted under their `<template_id>/` folders, including **VISARTA** and **DACIN-SARA**. Drive downloads live in `_sources/`; the UCMR TVR Plus template uses a LibreOffice conversion from `.doc` to `.docx` beside the original.
 
 Source folder on Drive: `04/documente munca/Templates PV` (folder id `1hDrjjtWRCWihf8_uAoFvqu0DvOarRonp`).

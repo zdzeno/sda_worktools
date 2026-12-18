@@ -1,29 +1,28 @@
 template_id: copyro-trim-iii
-label: PV trim III COPYRO
+label: COPYRO
 category: PV
 fields:
-- key: bold_nr_25
-  label: nr. 25
-  type: string
-  sample: nr. 25
-  human_review: true
-  review_reason: heuristic_slug
-- key: perioada_servicii
-  label: Perioada servicii
+- key: numar_pv_serial
+  label: Număr PV
+  type: pv_serial
+  required: true
+  sample: Nr. 28386/03.11.2026
+  pv_serial:
+    context_key: numar_pv
+    date_field: data_convocare
+    pattern: Nr. {serial}/{date}
+- key: data_convocare
+  label: Data convocării
+  type: date
+  sample: 03.11.2026
+  required: true
+- key: decizie_imputernicire
+  label: Decizie de împuternicire
   type: string
   sample: DGI nr. 216 din 09.09.2026
-- key: perioada_servicii_2
-  label: 03.11.2026 pentru a proceda la recepţia cantitativă şi calitativă a serviciilor furnizate de
-  type: string
-  sample: 03.11.2026 pentru a proceda la recepţia cantitativă şi calitativă a serviciilor furnizate de
-- key: bold_copyro
-  label: COPYRO
-  type: string
-  sample: COPYRO
-  human_review: true
-  review_reason: heuristic_slug
-- key: perioada_servicii_2
-  label: 01.07-30.09.2026
+  default_from_settings: true
+- key: perioada_servicii
+  label: Perioada trimestrului
   type: date_range
   required: true
   sample: 01.07-30.09.2026
@@ -34,42 +33,24 @@ fields:
 - key: valoare_servicii
   label: Valoare servicii (TVA inclus)
   type: amount
-  sample: 16.008,74 lei
-- key: bold_asoca
-  label: ASOCA
+  sample: 16.008,74
+- key: numar_factura_furnizor
+  label: Număr factură COPYRO
   type: string
-  sample: ASOCA
-  human_review: true
-  review_reason: heuristic_slug
-- key: bold_nr_1330_din_data_30_10_2026
-  label: nr. 1330 din data 30.10.2026
-  type: string
-  sample: nr. 1330 din data 30.10.2026
-  human_review: true
-  review_reason: heuristic_slug
-- key: perioada_servicii_4
-  label: 01.07-30.09.2026
-  type: mirror
-  mirror:
-    source_key: perioada_servicii_3
-- key: referinta_sda_adresa
-  label: 28374/26.10.2026
+  sample: '1330'
+- key: data_factura_furnizor
+  label: Data facturii COPYRO
+  type: date
+  sample: 30.10.2026
+- key: referinta_sda_playlist
+  label: Adresă SDA — playlist
   type: string
   sample: 28374/26.10.2026
-- key: referinta_sda_adresa_2
-  label: DE. 46889/20.10.2026
+- key: referinta_de_calcul
+  label: Adresă DE (Direcția Economică)
   type: string
-  sample: DE. 46889/20.10.2026
-- key: referinta_sda_adresa_3
-  label: 28375/27.10.2026
+  sample: 46889/20.10.2026
+- key: referinta_sda_pondere
+  label: Adresă SDA — remunerații / ponderi
   type: string
   sample: 28375/27.10.2026
-- key: perioada_servicii_5
-  label: 01.07-30.09.2026
-  type: mirror
-  mirror:
-    source_key: perioada_servicii_3
-- key: referinta_sda_adresa_4
-  label: 28375/27.10.2026.
-  type: string
-  sample: 28375/27.10.2026.

@@ -1,139 +1,54 @@
 template_id: mediaforest-lunar
-label: PV MEDIAFOREST — lunar
+label: Mediaforest — lunar
 category: PV
 fields:
-- key: bold_de_recepţie_cantitativă_şi_calitativă_a
-  label: de recepţie cantitativă şi calitativă a serviciilor de
-  type: string
-  sample: de recepţie cantitativă şi calitativă a serviciilor de
-  human_review: true
-  review_reason: heuristic_slug
-- key: bold_monitorizare_şi_furnizare_rapoarte_privi
-  label: monitorizare şi furnizare rapoarte privind opere muzicale radiodifuzate pe canale SRTV
-  type: string
-  sample: monitorizare şi furnizare rapoarte privind opere muzicale radiodifuzate pe canale SRTV
-  human_review: true
-  review_reason: heuristic_slug
-- key: data_incheiere_pv
-  label: Data încheierii PV
-  type: date
-  sample: 26.11.2026
-  human_review: true
-  review_reason: incheiere_date
-- key: bold_octombrie_2026
-  label: Octombrie 2026
-  type: string
-  sample: Octombrie 2026
-  human_review: true
-  review_reason: heuristic_slug
-- key: bold_nr_25
-  label: nr. 25
-  type: string
-  sample: nr. 25
-  human_review: true
-  review_reason: heuristic_slug
-- key: bold_pdg_nr_276_din_11_11_2026
-  label: PDG nr. 276 din 11.11.2026
-  type: string
-  sample: PDG nr. 276 din 11.11.2026
-  human_review: true
-  review_reason: heuristic_slug
+- key: numar_pv_serial
+  label: Număr PV
+  type: pv_serial
+  required: true
+  sample: Nr. 28414/26.11.2026
+  pv_serial:
+    context_key: numar_pv
+    date_field: data_convocare
+    pattern: Nr. {serial}/{date}
 - key: data_convocare
   label: Data convocării
   type: date
   sample: 26.11.2026
   required: true
-- key: bold_octombrie_2026_2
-  label: Octombrie 2026
+- key: decizie_imputernicire
+  label: Decizie de împuternicire
   type: string
-  sample: Octombrie 2026
-  human_review: true
-  review_reason: heuristic_slug
-- key: bold_contractului
-  label: CONTRACTULUI
-  type: string
-  sample: CONTRACTULUI
-  human_review: true
-  review_reason: heuristic_slug
-- key: referinta_raportare
-  label: 36902/19.05.2026
+  sample: PDG nr. 276 din 11.11.2026
+  default_from_settings: true
+- key: luna_raportare
+  label: Luna raportată
+  type: date_range
+  required: true
+  sample: 01.10-31.10.2026
+  date_range:
+    format: '{month_year}'
+    start_part: day_month
+    end_part: day_month_year
+    month_name_style: title
+- key: numar_contract
+  label: Număr contract
   type: string
   sample: 36902/19.05.2026
-- key: bold_4627_26
-  label: 4627,26
+  default_from_settings: true
+- key: valoare_servicii
+  label: Valoare servicii (TVA inclus)
   type: amount
-  sample: 4627,26
-  human_review: true
-  review_reason: heuristic_slug
-- key: referinta_sda
-  label: MF04089/24.11.2026
+  sample: 4.627,26
+- key: numar_factura_furnizor
+  label: Număr factură Mediaforest
   type: string
-  sample: MF04089/24.11.2026
-- key: bold_octombrie_2026_3
-  label: Octombrie 2026
-  type: string
-  sample: Octombrie 2026
-  human_review: true
-  review_reason: heuristic_slug
-- key: bold_contractul
-  label: CONTRACTUL
-  type: string
-  sample: CONTRACTUL
-  human_review: true
-  review_reason: heuristic_slug
-- key: referinta_raportare_2
-  label: 36902/19.05.2026
-  type: string
-  sample: 36902/19.05.2026
-- key: bold_octombrie_2026_4
-  label: Octombrie 2026,
-  type: string
-  sample: Octombrie 2026,
-  human_review: true
-  review_reason: heuristic_slug
-- key: bold_verificări_cantitative
-  label: 'Verificări cantitative:'
-  type: string
-  sample: 'Verificări cantitative:'
-  human_review: true
-  review_reason: heuristic_slug
-- key: bold_octombrie_2026_5
-  label: Octombrie 2026
-  type: string
-  sample: Octombrie 2026
-  human_review: true
-  review_reason: heuristic_slug
-- key: bold_17_11_2026
-  label: 17.11.2026,
-  type: string
-  sample: 17.11.2026,
-  human_review: true
-  review_reason: heuristic_slug
-- key: bold_contractului_2
-  label: CONTRACTULUI
-  type: string
-  sample: CONTRACTULUI
-  human_review: true
-  review_reason: heuristic_slug
-- key: referinta_sda_2
-  label: 36902/19.05.2026
-  type: string
-  sample: 36902/19.05.2026
-- key: bold_octombrie_2026_6
-  label: Octombrie 2026
-  type: string
-  sample: Octombrie 2026
-  human_review: true
-  review_reason: heuristic_slug
-- key: fragment_bold
-  label: '17'
-  type: string
-  sample: '17'
-  human_review: true
-  review_reason: short_fragment
-- key: bold_11_2026
-  label: .11.2026.
-  type: string
-  sample: .11.2026.
-  human_review: true
-  review_reason: heuristic_slug
+  sample: MF04089
+- key: data_factura_furnizor
+  label: Data facturii Mediaforest
+  type: date
+  sample: 24.11.2026
+- key: data_transmitere_rapoarte
+  label: Data transmitere rapoarte
+  type: date
+  sample: 17.11.2026
